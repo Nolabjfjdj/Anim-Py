@@ -175,25 +175,7 @@ def draw_character(draw: ImageDraw.ImageDraw, x: float, feet_y: float, character
     head = box((-76, -356, 76, -194))
     _gradient_ellipse(image, head, "#FFE0D2", c["skin"], outline, stroke)
 
-    romantic_blush = emotion in ("love", "shy")
-    blush_alpha = 190 if romantic_blush else 24
-    cheek_layer = Image.new("RGBA", image.size, (0, 0, 0, 0))
-    cheek_draw = ImageDraw.Draw(cheek_layer)
-    for side in (-1, 1):
-        cheek_draw.ellipse(box((side * 51 - 10, -250, side * 51 + 10, -235)),
-                           fill=(230, 105, 125, blush_alpha))
-    cheek_layer = cheek_layer.filter(ImageFilter.GaussianBlur(max(2, int(5 * s))))
-    image.alpha_composite(cheek_layer)
-    d = ImageDraw.Draw(image)
-    line_alpha = 210 if romantic_blush else 32
-    for side in (-1, 1):
-        for offset in (-6, 0, 6):
-            x0 = cx + (side * 51 + offset - 2) * s
-            y0 = fy - 247 * s
-            x1 = cx + (side * 51 + offset + 2) * s
-            y1 = fy - 239 * s
-            d.line((x0, y0, x1, y1), fill=(194, 55, 79, line_alpha),
-                   width=max(1, int(2 * s)))
+
     hair_style = c.get("hair_style", "bald")
     d = ImageDraw.Draw(image)
     if kind == "girl" or hair_style in ("bob", "long", "fringe"):
@@ -217,6 +199,26 @@ def draw_character(draw: ImageDraw.ImageDraw, x: float, feet_y: float, character
             _line(d, points, "#FFB15B", max(2, int(4 * s)))
         _line(d, [pt(-66, -307), pt(-35, -329), pt(-12, -333)],
               "#6A2B70", max(2, int(3 * s)))
+
+    romantic_blush = emotion in ("love", "shy")
+    blush_alpha = 190 if romantic_blush else 24
+    cheek_layer = Image.new("RGBA", image.size, (0, 0, 0, 0))
+    cheek_draw = ImageDraw.Draw(cheek_layer)
+    for side in (-1, 1):
+        cheek_draw.ellipse(box((side * 51 - 10, -250, side * 51 + 10, -235)),
+                           fill=(230, 105, 125, blush_alpha))
+    cheek_layer = cheek_layer.filter(ImageFilter.GaussianBlur(max(2, int(5 * s))))
+    image.alpha_composite(cheek_layer)
+    d = ImageDraw.Draw(image)
+    line_alpha = 210 if romantic_blush else 32
+    for side in (-1, 1):
+        for offset in (-6, 0, 6):
+            x0 = cx + (side * 51 + offset - 2) * s
+            y0 = fy - 247 * s
+            x1 = cx + (side * 51 + offset + 2) * s
+            y1 = fy - 239 * s
+            d.line((x0, y0, x1, y1), fill=(194, 55, 79, line_alpha),
+                   width=max(1, int(2 * s)))
 
     blink = (time_s % 4.3) < .12
     for side in (-1, 1):
