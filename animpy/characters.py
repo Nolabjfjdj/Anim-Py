@@ -4,18 +4,27 @@ from PIL import ImageDraw
 
 DEFAULT_CHARACTER = {
     "name": "Personnage",
-    "skin": "#F2C6A5",
-    "hair": "#493126",
-    "shirt": "#E45B55",
-    "pants": "#354A70",
-    "shoes": "#F4F0E8",
-    "eyes": "#28243A",
-    "hair_style": "short",
+    "skin": "#F4C7AE",
+    "hair": "#D87532",
+    "shirt": "#2378D8",
+    "pants": "#263B68",
+    "shoes": "#F5F0E8",
+    "outline": "#392078",
+    "hair_style": "fringe",
 }
 
 
-def _mix(a, b, t):
-    return a + (b - a) * t
+def _point(cx, fy, x, y, scale):
+    return (int(cx + x * scale), int(fy + y * scale))
+
+
+def _limb(draw, points, color, outline, width, joint_radius=0):
+    draw.line(points, fill=outline, width=width + max(3, width // 2), joint="curve")
+    draw.line(points, fill=color, width=width, joint="curve")
+    if joint_radius:
+        for x, y in points[1:-1]:
+            r = joint_radius
+            draw.ellipse((x-r, y-r, x+r, y+r), fill=color, outline=outline, width=max(2, width // 8))
 
 
 def draw_character(draw: ImageDraw.ImageDraw, x: float, feet_y: float, character: dict,
@@ -23,77 +32,109 @@ def draw_character(draw: ImageDraw.ImageDraw, x: float, feet_y: float, character
                    talking: bool = False, scale: float = 1.0):
     c = {**DEFAULT_CHARACTER, **character}
     s = scale
-    walk = math.sin(time_s * 8) if pose == "walk" else 0.0
-    bounce = abs(math.cos(time_s * 8)) * 5 * s if pose == "walk" else math.sin(time_s * 2.2) * 2 * s
+    outline = c["outline"]
+    stroke = max(3, int(7 * s))
+    walk = math.sin(time_s * 7.5)
+    moving = pose in ("walk", "run")
+    speed = 13 if pose == "walk" else 21
+    bounce = abs(math.cos(time_s * 7.5)) * 5 if moving else math.sin(time_s * 2.4) * 2
+    fy = feet_y - bounce * s
     cx = x
-    fy = feet_y - bounce
 
-    def pt(px, py):
-        return (int(cx + px * s), int(fy + py * s))
+    def p(px, py):
+        return _point(cx, fy, px, py, s)
 
-    outline = "#29233D"
-    line = max(2, int(5 * s))
-
-    # Legs and shoes
+    # Legs are drawn behind the body and have visible knees and chunky shoes.
     for side in (-1, 1):
-        swing = walk * 13 * side
-        hip = pt(side * 17, -83)
-        knee = pt(side * 17 + swing * 0.35, -45)
-        ankle = pt(side * 17 + swing, -12)
-        draw.line([hip, knee, ankle], fill=outline, width=line + int(8*s))
-        draw.line([hip, knee, ankle], fill=c["pants"], width=line)
+        swing = walk * speed * side if moving else 0
+        hip = p(side * 18, -91)
+        knee = p(side * 18 + swing * .35, -49)
+        ankle = p(side * 18 + swing, -12)
+        _limb(draw, [hip, knee, ankle], c["pants"], outline, max(5, int(17*s)), int(7*s))
         sx, sy = ankle
-        draw.ellipse((sx-13*s, sy-7*s, sx+15*s, sy+5*s), fill=c["shoes"], outline=outline, width=max(1,int(3*s)))
+        shoe = (sx-18*s, sy-10*s, sx+18*s, sy+9*s)
+        draw.rounded_rectangle(shoe, radius=int(8*s), fill=c["shoes"], outline=outline, width=max(2,int(4*s)))
+        draw.line((sx-10*s, sy+2*s, sx+10*s, sy+2*s), fill="#B8B1C4", width=max(1,int(2*s)))
 
-    # Body
-    draw.rounded_rectangle((int(cx-34*s), int(fy-119*s), int(cx+34*s), int(fy-68*s)),
-                           radius=int(18*s), fill=c["shirt"], outline=outline, width=line)
+    # Torso: short rounded hoodie/jacket with a central seam.
+    body = (cx-43*s, fy-158*s, cx+43*s, fy-76*s)
+    draw.rounded_rectangle(body, radius=int(25*s), fill=c["shirt"], outline=outline, width=stroke)
+    draw.line((cx, fy-148*s, cx, fy-88*s), fill="#FFFFFF", width=max(2,int(2*s)))
+    draw.ellipse((cx-4*s, fy-133*s, cx+4*s, fy-125*s), fill="#F6E7D7")
+    draw.arc((cx-28*s, fy-155*s, cx+28*s, fy-105*s), 15, 165, fill="#FFFFFF", width=max(2,int(3*s)))
 
-    # Arms
-    arm_swing = walk * 10
+    # Arms use a simple rig with shoulder, elbow and hand positions.
+    arm_swing = walk * 12 if moving else math.sin(time_s*2) * 2
     for side in (-1, 1):
-        shoulder = pt(side * 29, -110)
-        elbow = pt(side * (43 + arm_swing * 0.25), -91)
-        hand = pt(side * (46 + arm_swing * 0.5), -70)
-        draw.line([shoulder, elbow, hand], fill=outline, width=line + int(7*s))
-        draw.line([shoulder, elbow, hand], fill=c["skin"], width=line)
+        shoulder = p(side*36, -143)
+        if pose == "wave" and side == 1:
+            elbow = p(58, -190 + math.sin(time_s*5)*3)
+            hand = p(67, -231 + math.sin(time_s*5)*5)
+        elif pose == "hug":
+            elbow = p(side*47, -111)
+            hand = p(side*13, -105)
+        else:
+            elbow = p(side*(54 + arm_swing*.35), -111)
+            hand = p(side*(58 + arm_swing*.6), -82)
+        _limb(draw, [shoulder, elbow, hand], c["skin"], outline, max(5,int(13*s)), int(7*s))
+        hx, hy = hand
+        draw.ellipse((hx-9*s, hy-9*s, hx+9*s, hy+9*s), fill=c["skin"], outline=outline, width=max(2,int(3*s)))
 
-    # Neck and oversized head
-    draw.rectangle((int(cx-10*s), int(fy-145*s), int(cx+10*s), int(fy-119*s)), fill=c["skin"])
-    head_box = (int(cx-48*s), int(fy-236*s), int(cx+48*s), int(fy-139*s))
-    draw.ellipse(head_box, fill=c["skin"], outline=outline, width=line)
+    # Neck and large round head, matching the reference's compact-body proportions.
+    draw.rounded_rectangle((cx-13*s, fy-180*s, cx+13*s, fy-151*s),
+                           radius=int(7*s), fill=c["skin"], outline=outline, width=max(2,int(3*s)))
+    head = (cx-67*s, fy-315*s, cx+67*s, fy-181*s)
+    draw.ellipse(head, fill=c["skin"], outline=outline, width=stroke)
 
-    # Hair cap and simple hairstyle
-    draw.pieslice((int(cx-50*s), int(fy-246*s), int(cx+50*s), int(fy-154*s)),
-                  180, 360, fill=c["hair"], outline=outline, width=max(1,int(3*s)))
-    if c.get("hair_style") == "long":
-        draw.rounded_rectangle((int(cx-48*s), int(fy-207*s), int(cx-34*s), int(fy-133*s)),
-                               radius=int(8*s), fill=c["hair"], outline=outline, width=max(1,int(2*s)))
-        draw.rounded_rectangle((int(cx+34*s), int(fy-207*s), int(cx+48*s), int(fy-133*s)),
-                               radius=int(8*s), fill=c["hair"], outline=outline, width=max(1,int(2*s)))
-    elif c.get("hair_style") == "fringe":
-        draw.polygon([pt(-43,-205),pt(-30,-225),pt(-13,-205),pt(2,-228),pt(20,-204),pt(39,-220),pt(44,-188)],
-                     fill=c["hair"], outline=outline)
+    # Hair cap, side locks and separate curved strands.
+    hair_top = (cx-68*s, fy-324*s, cx+68*s, fy-220*s)
+    draw.pieslice(hair_top, 180, 360, fill=c["hair"], outline=outline, width=max(2,int(4*s)))
+    style = c.get("hair_style", "fringe")
+    if style in ("fringe", "long"):
+        fringe = [p(-60,-270),p(-48,-301),p(-29,-286),p(-8,-316),p(10,-287),p(32,-309),p(56,-278),p(49,-254),p(24,-269),p(0,-255),p(-24,-270)]
+        draw.polygon(fringe, fill=c["hair"], outline=outline)
+        for offset in (-32, -4, 25):
+            draw.arc((cx+(offset-22)*s, fy-318*s, cx+(offset+25)*s, fy-267*s),
+                     195, 330, fill="#F3A04E", width=max(2,int(3*s)))
+    if style == "long":
+        for side in (-1, 1):
+            lock = (cx+(side*48-15)*s, fy-278*s, cx+(side*48+16)*s, fy-150*s)
+            draw.rounded_rectangle(lock, radius=int(12*s), fill=c["hair"], outline=outline, width=max(2,int(3*s)))
+            draw.line((cx+side*48*s, fy-262*s, cx+side*48*s, fy-168*s),
+                      fill="#F3A04E", width=max(2,int(3*s)))
 
-    # Face
-    eye_y = fy - 192*s
-    blink = (time_s % 3.7) < 0.12
-    eye_h = max(1, int((1 if blink else 7) * s))
-    for ex in (-19, 19):
-        draw.ellipse((int(cx+(ex-4)*s), int(eye_y-3*s), int(cx+(ex+4)*s), int(eye_y+eye_h*s)),
-                     fill=c["eyes"])
+    # Face: bold purple eyebrows and tiny eyes, with readable emotions.
+    blink = (time_s % 4.1) < .13
+    eye_y = fy - 250*s
+    for side in (-1, 1):
+        ex = cx + side*25*s
+        brow_y = fy - (270 if emotion not in ("sad", "surprised") else 267)*s
+        if emotion == "angry":
+            draw.line((ex-10*s,brow_y-3*s,ex+8*s,brow_y+2*s), fill=outline, width=max(3,int(5*s)))
+        elif emotion == "sad":
+            draw.line((ex-9*s,brow_y+2*s,ex+8*s,brow_y-4*s), fill=outline, width=max(3,int(5*s)))
+        else:
+            draw.line((ex-9*s,brow_y,ex+8*s,brow_y), fill=outline, width=max(3,int(5*s)))
+        if blink:
+            draw.line((ex-6*s,eye_y,ex+6*s,eye_y), fill=outline, width=max(2,int(4*s)))
+        else:
+            draw.ellipse((ex-5*s,eye_y-5*s,ex+5*s,eye_y+6*s), fill=outline)
+
     if emotion == "surprised":
-        draw.ellipse((int(cx-5*s), int(fy-174*s), int(cx+5*s), int(fy-160*s)), outline=outline, width=max(1,int(3*s)))
+        draw.ellipse((cx-7*s,fy-222*s,cx+7*s,fy-202*s), fill="#54234E", outline=outline, width=max(2,int(3*s)))
     elif talking:
-        draw.ellipse((int(cx-7*s), int(fy-178*s), int(cx+7*s), int(fy-164*s)), fill="#542C36")
+        mouth_h = 13 + 5*abs(math.sin(time_s*11))
+        draw.ellipse((cx-10*s,fy-224*s,cx+10*s,fy-(224-mouth_h)*s), fill="#54234E", outline=outline, width=max(1,int(2*s)))
+    elif emotion == "happy" or emotion == "love":
+        draw.arc((cx-15*s,fy-231*s,cx+15*s,fy-207*s), 5, 175, fill=outline, width=max(3,int(4*s)))
+    elif emotion == "sad":
+        draw.arc((cx-14*s,fy-216*s,cx+14*s,fy-198*s), 190, 350, fill=outline, width=max(3,int(4*s)))
     else:
-        draw.arc((int(cx-12*s), int(fy-181*s), int(cx+12*s), int(fy-163*s)),
-                 10 if emotion == "sad" else 190, 160 if emotion == "sad" else 350,
-                 fill=outline, width=max(1,int(3*s)))
+        draw.line((cx-10*s,fy-214*s,cx+10*s,fy-214*s), fill=outline, width=max(2,int(3*s)))
+
     if emotion == "love":
-        for ex in (-27, 27):
-            draw.ellipse((int(cx+(ex-5)*s), int(fy-179*s), int(cx+(ex+5)*s), int(fy-173*s)), fill="#E98791")
-
-
-def default_character(name, **overrides):
-    return {**DEFAULT_CHARACTER, "name": name, **overrides}
+        for side in (-1,1):
+            ex = cx + side*42*s
+            ey = fy-225*s
+            r = 5*s
+            draw.ellipse((ex-r,ey-r,ex+r,ey+r), fill="#E8759B")
