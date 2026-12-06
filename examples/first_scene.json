@@ -1,0 +1,31 @@
+{
+  "title": "La rencontre devant le lycée",
+  "duration": 6,
+  "caption": "UN MATIN DEVANT LE LYCEE",
+  "characters": [
+    {
+      "name": "Hugo",
+      "x": 350,
+      "skin": "#F6C7A1",
+      "hair": "#5A3524",
+      "shirt": "#E0574F",
+      "pants": "#34466E",
+      "shoes": "#F4F0E8",
+      "hair_style": "fringe",
+      "movement": "idle",
+      "emotion": "neutral"
+    },
+    {
+      "name": "Lea",
+      "x": 730,
+      "skin": "#FAD3B4",
+      "hair": "#9B583C",
+      "shirt": "#8D6FD1",
+      "pants": "#3F5F8A",
+      "shoes": "#F4F0E8",
+      "hair_style": "long",
+      "movement": "idle",
+      "emotion": "love"
+    }
+  ]
+}
