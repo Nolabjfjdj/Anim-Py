@@ -69,6 +69,7 @@ def draw_character(draw: ImageDraw.ImageDraw, x: float, feet_y: float, character
     image = draw._image
     s = scale
     outline = c["outline"]
+    kind = c.get("character_type", "boy")
     stroke = max(3, int(7 * s))
     walk = math.sin(time_s * 7.5)
     moving = pose in ("walk", "run", "approach")
@@ -118,10 +119,14 @@ def draw_character(draw: ImageDraw.ImageDraw, x: float, feet_y: float, character
     ]
     d.polygon(torso_points, fill=c["shirt"])
     d.line(torso_points + [torso_points[0]], fill=outline, width=stroke, joint="curve")
-    d.polygon([pt(-37, -169), pt(-23, -180), pt(-16, -91), pt(-37, -91)],
-              fill="#4C9BEA")
-    d.polygon([pt(37, -169), pt(23, -180), pt(16, -91), pt(37, -91)],
-              fill="#1556A9")
+    if kind == "boy":
+        d.polygon([pt(-37, -169), pt(-23, -180), pt(-16, -91), pt(-37, -91)],
+                  fill="#4C9BEA")
+        d.polygon([pt(37, -169), pt(23, -180), pt(16, -91), pt(37, -91)],
+                  fill="#1556A9")
+    else:
+        d.line([pt(-38, -91), pt(38, -91)], fill="#B7AA9A", width=max(2, int(3 * s)))
+        d.arc(box((-25, -198, 25, -158)), 8, 172, fill="#A99B8C", width=max(2, int(3 * s)))
 
     # Sleeves belong to the shirt. Exposed arms begin only after a clear cuff.
     arm_swing = walk * 10 if moving else math.sin(time_s * 1.7) * 1.5
@@ -156,23 +161,39 @@ def draw_character(draw: ImageDraw.ImageDraw, x: float, feet_y: float, character
 
     # Collar and hoodie details are drawn over the torso, not floating on it.
     d = ImageDraw.Draw(image)
-    d.arc(box((-27, -198, 27, -158)), 8, 172, fill=outline, width=max(3, int(5 * s)))
-    d.line([pt(-3, -166), pt(-3, -96)], fill="#9BC9F4", width=max(2, int(3 * s)))
-    d.line([pt(-29, -145), pt(-19, -121)], fill="#A6D3F4", width=max(2, int(3 * s)))
-    d.line([pt(29, -145), pt(18, -121)], fill="#164E99", width=max(2, int(3 * s)))
-    d.arc(box((-23, -158, 23, -111)), 10, 170, fill="#A8D4F5", width=max(2, int(3 * s)))
+    if kind == "boy":
+        d.arc(box((-27, -198, 27, -158)), 8, 172, fill=outline, width=max(3, int(5 * s)))
+        d.line([pt(-3, -166), pt(-3, -96)], fill="#9BC9F4", width=max(2, int(3 * s)))
+        d.line([pt(-29, -145), pt(-19, -121)], fill="#A6D3F4", width=max(2, int(3 * s)))
+        d.line([pt(29, -145), pt(18, -121)], fill="#164E99", width=max(2, int(3 * s)))
+        d.arc(box((-23, -158, 23, -111)), 10, 170, fill="#A8D4F5", width=max(2, int(3 * s)))
+    else:
+        d.arc(box((-27, -198, 27, -158)), 8, 172, fill=outline, width=max(3, int(4 * s)))
+        d.line([pt(-38, -111), pt(38, -111)], fill="#E9DED0", width=max(2, int(3 * s)))
 
     # Head overlaps the neck so the silhouette reads as one connected character.
     head = box((-76, -356, 76, -194))
     _gradient_ellipse(image, head, "#FFE0D2", c["skin"], outline, stroke)
 
+    romantic_blush = emotion in ("love", "shy")
+    blush_alpha = 190 if romantic_blush else 24
     cheek_layer = Image.new("RGBA", image.size, (0, 0, 0, 0))
     cheek_draw = ImageDraw.Draw(cheek_layer)
-    cheek_draw.ellipse(box((-64, -251, 64, -195)), fill=(177, 91, 93, 24))
-    cheek_layer = cheek_layer.filter(ImageFilter.GaussianBlur(max(2, int(13 * s))))
+    for side in (-1, 1):
+        cheek_draw.ellipse(box((side * 51 - 10, -250, side * 51 + 10, -235)),
+                           fill=(230, 105, 125, blush_alpha))
+    cheek_layer = cheek_layer.filter(ImageFilter.GaussianBlur(max(2, int(5 * s))))
     image.alpha_composite(cheek_layer)
-
-    kind = c.get("character_type", "boy")
+    d = ImageDraw.Draw(image)
+    line_alpha = 210 if romantic_blush else 32
+    for side in (-1, 1):
+        for offset in (-6, 0, 6):
+            x0 = cx + (side * 51 + offset - 2) * s
+            y0 = fy - 247 * s
+            x1 = cx + (side * 51 + offset + 2) * s
+            y1 = fy - 239 * s
+            d.line((x0, y0, x1, y1), fill=(194, 55, 79, line_alpha),
+                   width=max(1, int(2 * s)))
     hair_style = c.get("hair_style", "bald")
     d = ImageDraw.Draw(image)
     if kind == "girl" or hair_style in ("bob", "long", "fringe"):
