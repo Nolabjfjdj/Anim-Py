@@ -43,7 +43,7 @@ def _draw_caption(frame, text, subtitle=""):
 
 def _render_frame(scenario, frame_index, duration, background):
     t = frame_index / FPS
-    frame = background.copy()
+    frame = background.convert("RGBA")
     characters = scenario.get("characters", [])
     for index, character in enumerate(characters):
         start_x = float(character.get("x", WIDTH*(index+1)/(len(characters)+1)))
@@ -91,7 +91,7 @@ def render_scenario(scenario_path: Path, output_path: Path):
         temp_path = Path(temp_dir)
         for frame_index in range(int(duration * FPS)):
             frame = _render_frame(data, frame_index, duration, background)
-            frame.save(temp_path / f"frame_{frame_index:06d}.jpg", quality=94, subsampling=0)
+            frame.convert("RGB").save(temp_path / f"frame_{frame_index:06d}.jpg", quality=94, subsampling=0)
         command = [
             "ffmpeg", "-y", "-loglevel", "error",
             "-framerate", str(FPS),
