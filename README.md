@@ -1,34 +1,52 @@
 # Anim-Py
 
-Anim-Py est un moteur de dessin et d'animation 2D écrit en Python. Il crée ses personnages avec du code (formes, couleurs, vêtements, visages et articulations), anime les scènes image par image, puis utilise FFmpeg pour produire une vidéo MP4 verticale.
+Anim-Py est un moteur d'animation procédurale en Python. Il dessine ses personnages avec du code, anime leurs poses image par image et exporte des vidéos MP4 verticales avec FFmpeg.
 
-Aucune IA n'est nécessaire pour dessiner les personnages.
+## Direction artistique
 
-## Fonctionnalités initiales
+Le rendu vise le style de la vidéo de référence fournie au projet :
+- Personnages 2D cartoon avec une très grosse tête ronde et un petit corps.
+- Contours violets épais, visages minimalistes et expressifs.
+- Cheveux dessinés en mèches, vêtements colorés et silhouettes reconnaissables.
+- Décors séparés des personnages, avec perspective, profondeur, éclairage chaud et ombres.
+- Plans verticaux 9:16 adaptés aux vidéos courtes.
 
-- Personnages cartoon dessinés procéduralement avec Pillow.
-- Apparence configurable en JSON : peau, cheveux, vêtements et pantalon.
-- Expressions simples : neutre, heureux, triste, surpris et amoureux.
-- Animations de respiration, clignement des yeux, marche et parole.
-- Décor de lycée généré en Python.
-- Export MP4 via FFmpeg.
-- Exécution automatique avec GitHub Actions.
+Les personnages sont dessinés par le moteur, sans génération d'image par IA. Les décors sont également dessinés procéduralement.
 
-## Lancer localement
+## Décors disponibles
 
-Python 3.11+ et FFmpeg doivent être installés.
+- `elevator` : intérieur d'ascenseur avec panneaux, lumières et perspective.
+- `hallway` : couloir avec portes et lignes de fuite.
+- `room` : pièce avec tableau mural et canapé.
+
+## Personnages et animation
+
+Les paramètres de personnage sont définis dans le JSON : peau, cheveux, vêtements, contour, expression, échelle et position. Les mouvements disponibles incluent `idle`, `walk`, `approach`, `wave` et `hug`. Les expressions incluent `neutral`, `happy`, `sad`, `angry`, `surprised` et `love`.
+
+Exemple :
+```json
+{
+  "scene": "elevator",
+  "duration": 8,
+  "characters": [
+    {
+      "name": "Hugo",
+      "x": 390,
+      "movement": "idle",
+      "emotion": "neutral",
+      "talk_from": 2.5
+    }
+  ]
+}
+```
+
+## Générer une vidéo
+
+Python 3.11+ et FFmpeg sont nécessaires.
 
 ```bash
 pip install -r requirements.txt
 python -m animpy --scenario examples/first_scene.json --output output/anim-py-demo.mp4
 ```
 
-## Personnaliser un personnage
-
-Modifie le bloc `characters` dans le scénario JSON. Les couleurs sont des codes hexadécimaux.
-
-## Génération GitHub
-
-Ouvre l'onglet Actions, lance le workflow **Generate video**, puis télécharge l'artefact `anim-py-video`.
-
-Le moteur est volontairement simple pour cette première version : les personnages sont dessinés en 2D avec des formes vectorielles rasterisées. Le rendu 3D et les animations plus avancées pourront être ajoutés ensuite.
+Dans GitHub, ouvre Actions puis **Generate video** et télécharge l'artefact MP4 généré.
