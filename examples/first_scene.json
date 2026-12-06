@@ -16,10 +16,11 @@
       "pants": "#263B68",
       "shoes": "#F5F0E8",
       "outline": "#392078",
-      "hair_style": "short",
+      "hair_style": "bald",
       "movement": "idle",
       "emotion": "neutral",
-      "talk_from": 2.5
+      "talk_from": 2.5,
+      "character_type": "boy"
     },
     {
       "name": "Lea",
@@ -28,13 +29,14 @@
       "scale": 1.9,
       "skin": "#F7D0B7",
       "hair": "#D87532",
-      "shirt": "#B9B7C7",
-      "pants": "#53658B",
+      "shirt": "#D4C7B4",
+      "pants": "#87906B",
       "shoes": "#F5F0E8",
       "outline": "#392078",
-      "hair_style": "long",
+      "hair_style": "bob",
       "movement": "idle",
-      "emotion": "love"
+      "emotion": "love",
+      "character_type": "girl"
     }
   ]
 }
