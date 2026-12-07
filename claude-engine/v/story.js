@@ -13,7 +13,9 @@ person=(id,o)=>{
  basePersonForMovie(id,o);
  if(id==="lucas"||id==="sarah"||id==="theo"){
   const color=WHO[id].hair;
-  X.save();X.translate(o.x,o.y-495);
+  const look=o.look||0,down=o.down||0,headX=look*8+(o.talk?Math.sin(o.t*3.7)*7:0),headY=-495+down*14+(o.talk?Math.sin(o.t*4)*5:0)-(o.pop||0)*14;
+  const headA=look*.05+down*look*.06+(o.talk?Math.sin(o.t*4.3)*.055:Math.sin(o.t*1.1+(id==="hugo"?0:id==="lea"?1.5:3))*.018*(1-(o.walk||0)))+(o.mood==="sly"?-.07:0)+(o.mood==="laugh"?Math.sin(o.t*8)*.09:0);
+  X.save();X.translate(o.x+headX,o.y+headY);X.rotate(headA);
   X.beginPath();
   if(id==="lucas"){
    X.moveTo(-132,-18);X.quadraticCurveTo(-150,-150,-70,-143);
@@ -334,23 +336,27 @@ function drawMovie(t){
  backgroundMovie(scene.bg,t);
  let actors=[];
  if(range.scene===0){
+  const approach=ease((local-25.1)/2.8);
+  const mathisMove=ease((local-24.8)/2.5);
   actors=[["hugo",{x:780,y:960,scale:1.0,mood:"tired",phone:1,down:.5}],
-   ["mathis",{x:1130,y:960,scale:.92,mood:"sly"}],
-   ["lea",{x:1460-(local>23?Math.min(300,(local-23)*90):0),y:960,scale:.82,mood:"happy",walk:local>23&&local<27?0.7:0}],
-   ["emma",{x:1660,y:960,scale:.76,mood:"happy"}]];
+   ["mathis",{x:1130+mathisMove*310,y:925,scale:.82,mood:local<24.8?"sly":"happy",look:local<24.8?-.2:1,walk:local>24.8&&local<27.4?.75:0}],
+   ["lea",{x:1510-approach*390,y:960,scale:.9,mood:"happy",walk:local>25.1&&local<28?.8:0}],
+   ... (local>24.7?[["emma",{x:1830-ease((local-24.7)/2.8)*180,y:925,scale:.72,mood:"happy",walk:local>24.7&&local<27.5?.7:0}]]:[])];
  }else if(range.scene===1){
   actors=[["hugo",{x:790,y:960,scale:1.0,sit:1,mood:"neutral"}],
    ["lea",{x:1110,y:960,scale:1.0,sit:1,mood:"shy"}]];
  }else if(range.scene===2){
   const hand=local>14?1:0;
-  actors=[["hugo",{x:820+local*2,y:960,scale:1.0,walk:local<14?.3:0,mood:"shy"}],
-   ["lea",{x:1100+local*2,y:960,scale:1.0,walk:local<14?.3:0,mood:"shy"}]];
+  const walk=ease(local/14);
+  const path=local<14?local*19:266;
+  actors=[["hugo",{x:820+path,y:960,scale:1.0,walk:local<14?.85:0,mood:"shy"}],
+   ["lea",{x:1100+path,y:960,scale:1.0,walk:local<14?.85:0,mood:"shy"}]];
   if(hand){actors[0][1].holdR=[[124,-268],[124,-208]];actors[1][1].holdL=[[-124,-268],[-124,-208]]}
  }else if(range.scene===3){
-  actors=[["sarah",{x:650,y:960,scale:.82,mood:"sly"}],
-   ["lea",{x:960,y:960,scale:1.0,mood:"shy"}],
-   ["lucas",{x:1300,y:960,scale:.94,mood:"sly"}],
-   ["hugo",{x:760+(local>17?70:0),y:960,scale:1.0,mood:"neutral"}]];
+  actors=[["sarah",{x:520,y:900,scale:.76,mood:"sly"}],
+   ["lea",{x:980,y:925,scale:.88,mood:"shy"}],
+   ["lucas",{x:1530,y:900,scale:.84,mood:"sly"}],
+   ["hugo",{x:760+(local>17?70:0),y:960,scale:.96,mood:"neutral"}]];
   if(local>18){actors[1][1].holdL=[[-124,-268],[-124,-208]];actors[3][1].holdR=[[124,-268],[124,-208]]}
  }else if(range.scene===4){
   actors=[["mathis",{x:440,y:960,scale:.68,sit:1,mood:"happy"}],
@@ -360,17 +366,21 @@ function drawMovie(t){
    ["emma",{x:1560,y:960,scale:.68,sit:1,mood:"happy"}],
    ["theo",{x:1810,y:960,scale:.62,sit:1,mood:"happy"}]];
  }else if(range.scene===5){
-  actors=[["hugo",{x:820,y:960,scale:1.0,mood:"shy"}],
-   ["lea",{x:1100,y:960,scale:1.0,mood:"shy"}]];
-  if(local>31){actors[0][1].holdR=[[135,-285],[195,-235]];actors[1][1].holdL=[[-135,-285],[-195,-235]];actors[0][1].lean=.035;actors[1][1].lean=-.035}
+  const hug=ease((local-30.5)/2.2);
+  actors=[["hugo",{x:820+40*hug,y:960,scale:1.0,mood:"shy",lean:.025*hug}],
+   ["lea",{x:1100-40*hug,y:960,scale:1.0,mood:"shy",lean:-.025*hug}]];
+  if(local>31){
+   actors[0][1].holdR=[[105,-315],[100,-342]];
+   actors[1][1].holdL=[[-105,-315],[-100,-342]];
+  }
  }else if(range.scene===6){
-  actors=[["hugo",{x:820,y:960,scale:1.0,sit:1,mood:"shy"}],
-   ["lea",{x:1100,y:960,scale:1.0,sit:1,mood:"shy"}]];
-  if(local>36){actors[0][1].holdR=[[125,-275],[120,-210]];actors[1][1].holdL=[[-125,-275],[-120,-210]]}
+  actors=[["hugo",{x:770,y:960,scale:.96,sit:1,mood:"shy"}],
+   ["lea",{x:1150,y:950,scale:.94,sit:1,mood:"shy"}]];
+  if(local>36){actors[0][1].holdR=[[125,-300],[135,-260]];actors[1][1].holdL=[[-125,-300],[-135,-260]]}
  }else{
   actors=[["hugo",{x:880,y:960,scale:1.0,sit:1,mood:local>12?"shy":"happy"}],
    ["lea",{x:1080,y:960,scale:1.0,sit:1,mood:local>12?"shy":"happy"}]];
-  if(local>15){actors[0][1].closed=1;actors[1][1].closed=1;actors[0][1].lean=.06;actors[1][1].lean=-.06}
+  if(local>15&&local<18.5){actors[0][1].closed=1;actors[1][1].closed=1;actors[0][1].lean=.06;actors[1][1].lean=-.06}
   if(local>20){actors[0][1].holdR=[[120,-270],[110,-210]];actors[1][1].holdL=[[-120,-270],[-110,-210]]}
  }
  actors=actors.map(([id,o])=>[id,{...o,t,x:o.x,y:o.y,look:id==="hugo"?1:id==="lea"?-1:0}]);
