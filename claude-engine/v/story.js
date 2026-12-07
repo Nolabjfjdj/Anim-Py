@@ -242,7 +242,18 @@ function roundedBox(x,y,w,h,r,color,stroke){
 }
 function backgroundMovie(kind,t){
  if(kind==="school"){bg();return}
- if(kind==="courtyard"){yard();return}
+ if(kind==="courtyard"){
+  const g=X.createLinearGradient(0,0,0,1080);g.addColorStop(0,"#8fd0f5");g.addColorStop(1,"#ffe6c7");
+  X.fillStyle=g;X.fillRect(-1200,-500,4320,2100);
+  X.fillStyle="#e9c39f";X.fillRect(-500,180,2900,520);
+  X.fillStyle="#b9604b";X.fillRect(-550,140,3000,70);
+  for(let i=0;i<10;i++){const x=-350+i*285;roundedBox(x,280,170,180,10,"#bfe3f2",INK);L([[x+85,280],[x+85,460]],5,INK);L([[x,370],[x+170,370]],5,INK)}
+  X.fillStyle="#cdbfb5";X.fillRect(-1200,700,4320,1000);
+  for(let y=760;y<1500;y+=100)L([[-1200,y],[3120,y]],3,"#b5a79f");
+  for(const x of [-500,2250]){X.fillStyle="#8a5a3b";X.fillRect(x-18,470,36,260);E(x,420,130,140,"#6fb86a",INK)}
+  roundedBox(590,675,760,36,12,"#a9703f",INK);roundedBox(640,710,660,100,14,"#bd8350",INK);
+  return;
+}
  const grad=X.createLinearGradient(0,0,0,1080);
  if(kind==="night"){grad.addColorStop(0,"#20213f");grad.addColorStop(1,"#4d3450")}
  else if(kind==="home"){grad.addColorStop(0,"#d4a47d");grad.addColorStop(1,"#704a54")}
@@ -281,15 +292,15 @@ function actor(id,o){
 function subtitle(entry,t){
  const scene=movieScenes[entry.scene],fade=Math.min(1,(t-entry.start)/.18,(entry.end-t)/.18);
  X.save();X.setTransform(1,0,0,1,0,0);X.globalAlpha=Math.max(0,fade);
- roundedBox(90,36,1740,142,24,"rgba(25,20,42,.88)","#f5e8ff");
+ roundedBox(90,30,1740,190,24,"rgba(25,20,42,.9)","#f5e8ff");
  X.textAlign="left";X.fillStyle="#f7c7e4";X.font="bold 27px sans-serif";
  const names={hugo:"HUGO",mathis:"MATHIS",lea:"LÉA",emma:"EMMA",lucas:"LUCAS",sarah:"SARAH",theo:"THÉO"};
  X.fillText(names[entry.speaker]||entry.speaker.toUpperCase(),130,78);
- X.fillStyle="#fff";X.font="30px sans-serif";
+ X.fillStyle="#fff";X.font="28px sans-serif";
  const words=entry.text.split(" "),lines=[];let line="";
  for(const word of words){const test=line?line+" "+word:word;if(X.measureText(test).width>1600&&line){lines.push(line);line=word}else line=test}
  if(line)lines.push(line);
- X.fillText(lines[0]||"",130,119);if(lines[1])X.fillText(lines[1],130,153);
+ X.fillText(lines[0]||"",130,110);if(lines[1])X.fillText(lines[1],130,145);if(lines[2])X.fillText(lines[2],130,180);
  X.restore();
 }
 function titleOverlay(scene,t,range){
