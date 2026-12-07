@@ -1,18 +1,28 @@
 # Fury
 
-Espace de travail dédié aux essais de vidéos Fury dans Anim-Py.
+Projet de generation de courtes animations furry, independant des autres rendus Anim-Py.
 
-## Objectif
+## Responsabilites
 
-Reprendre les essais vidéo avec un style de dessin proche de la nouvelle référence visuelle fournie par l'utilisateur.
+- Le montage d'introduction, les textes et les commentaires sont realises par l'utilisateur.
+- Ce dossier produit uniquement les dessins et les animations du personnage.
+- Le rendu de test est exporte en MP4 vertical, sans montage ni audio ajoute.
 
-## Contraintes
+## Rendu actuel
 
-- Conserver le rendu du premier test Anim-Py apprécié par l'utilisateur comme point de comparaison.
-- Dessiner les personnages et les décors procéduralement en Python.
-- Utiliser l'image de référence du personnage pour définir son apparence avant de créer les modèles définitifs.
-- Travailler d'abord sur un essai court et le faire valider avant de lancer un épisode long.
+Le moteur `generate.py` dessine un personnage chibi a fourrure creme et brune, avec oreilles, cheveux, vetements sombres et queue touffue. Le mouvement de rebond est synchronise sur un cycle periodique de 1,25 Hz, avec un leger suivi de la queue et des jambes.
 
-## État
+## Lancer localement
 
-En attente de l'image de référence du personnage et de la validation du style visuel.
+```bash
+python -m pip install Pillow
+python fury/generate.py --duration 4.8 --output output/fury-test.mp4
+```
+
+FFmpeg doit etre installe.
+
+## Workflow GitHub Actions
+
+Le workflow `.github/workflows/fury-video.yml` est distinct. Il se lance manuellement ou lors d'une modification dans `fury/`. Il ne modifie pas les workflows existants.
+
+L'export est disponible comme artefact `fury-video` pendant 7 jours.
