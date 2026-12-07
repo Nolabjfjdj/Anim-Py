@@ -1,0 +1,43 @@
+{
+  "title": "Le message inattendu",
+  "scene": "hallway",
+  "duration": 14,
+  "caption": "LE MESSAGE INATTENDU",
+  "subtitle": "Un petit malentendu entre Hugo et Léa",
+  "characters": [
+    {
+      "name": "Hugo",
+      "x": 385,
+      "feet_y": 1570,
+      "scale": 1.85,
+      "skin": "#F3C7AF",
+      "hair": "#D87532",
+      "shirt": "#176FE0",
+      "pants": "#263B68",
+      "shoes": "#F5F0E8",
+      "outline": "#392078",
+      "hair_style": "bald",
+      "movement": "walk",
+      "speed": 7,
+      "emotion": "neutral",
+      "talk_from": 3,
+      "character_type": "boy"
+    },
+    {
+      "name": "Léa",
+      "x": 730,
+      "feet_y": 1570,
+      "scale": 1.85,
+      "skin": "#F7D0B7",
+      "hair": "#D87532",
+      "shirt": "#D4C7B4",
+      "pants": "#87906B",
+      "shoes": "#F5F0E8",
+      "outline": "#392078",
+      "hair_style": "bob",
+      "movement": "idle",
+      "emotion": "neutral",
+      "character_type": "girl"
+    }
+  ]
+}
