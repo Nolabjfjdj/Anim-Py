@@ -303,6 +303,14 @@ function titleOverlay(scene,t,range){
  }
 }
 function drawMovie(t){
+ if(t<movieRanges[0].start){
+  X.setTransform(1,0,0,1,0,0);X.fillStyle="#242039";X.fillRect(0,0,1920,1080);
+  X.textAlign="center";X.fillStyle="#fff";X.font="bold 78px sans-serif";
+  X.fillText("ET SI TA CRUSH FAISAIT SEMBLANT",960,430);
+  X.fillText("D'ÊTRE TA COPINE PENDANT 24 HEURES ?",960,535);
+  X.fillStyle="#f5bfd7";X.font="bold 52px sans-serif";X.fillText("❤️",960,650);
+  return;
+ }
  const range=movieRanges.find(r=>t>=r.start&&t<r.end)||movieRanges[movieRanges.length-1];
  const scene=movieScenes[range.scene];
  const entry=movieDialogue.find(d=>t>=d.start&&t<d.end);
