@@ -6,7 +6,7 @@ on:
       scenario:
         description: "Chemin du scénario JSON"
         required: true
-        default: "examples/first_scene.json"
+        default: "examples/message_inattendu_test.json"
       output_name:
         description: "Nom du fichier MP4"
         required: true
@@ -40,8 +40,12 @@ jobs:
           pip install -r requirements.txt
 
       - name: Générer la vidéo
+        env:
+          SCENARIO: ${{ inputs.scenario || 'examples/message_inattendu_test.json' }}
+          OUTPUT_NAME: ${{ inputs.output_name || 'anim-py-video.mp4' }}
         run: |
-          python -m animpy --scenario "${{ inputs.scenario }}" --output "output/${{ inputs.output_name }}"
+          mkdir -p output
+          python -m animpy --scenario "$SCENARIO" --output "output/$OUTPUT_NAME"
 
       - name: Publier la vidéo
         uses: actions/upload-artifact@v4
