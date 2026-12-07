@@ -314,6 +314,7 @@ function titleOverlay(scene,t,range){
  }
 }
 function drawMovie(t){
+ NOW=t;
  if(t<movieRanges[0].start){
   X.setTransform(1,0,0,1,0,0);X.fillStyle="#242039";X.fillRect(0,0,1920,1080);
   X.textAlign="center";X.fillStyle="#fff";X.font="bold 78px sans-serif";
@@ -362,8 +363,7 @@ function drawMovie(t){
  }else if(range.scene===5){
   actors=[["hugo",{x:820,y:960,scale:1.0,mood:"shy"}],
    ["lea",{x:1100,y:960,scale:1.0,mood:"shy"}]];
-  if(local>14){actors[0][1].holdR=[[115,-270],[95,-230]];actors[1][1].holdL=[[-115,-270],[-95,-230]]}
-  if(local>21){actors[0][1].holdR=[[125,-275],[120,-210]];actors[1][1].holdL=[[-125,-275],[-120,-210]]}
+  if(local>31){actors[0][1].holdR=[[135,-285],[195,-235]];actors[1][1].holdL=[[-135,-285],[-195,-235]];actors[0][1].lean=.035;actors[1][1].lean=-.035}
  }else if(range.scene===6){
   actors=[["hugo",{x:820,y:960,scale:1.0,sit:1,mood:"shy"}],
    ["lea",{x:1100,y:960,scale:1.0,sit:1,mood:"shy"}]];
