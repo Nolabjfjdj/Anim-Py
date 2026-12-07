@@ -1,0 +1,2 @@
+# Python 3.13, ffmpeg 6.1 (système), Chromium installé par Playwright
+playwright==1.63.0
