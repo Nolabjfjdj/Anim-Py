@@ -3,14 +3,20 @@ name: Generate video
 on:
   workflow_dispatch:
     inputs:
-      scenario:
-        description: "Chemin du scénario JSON"
+      html_source:
+        description: "Fichier HTML de la scène"
         required: true
-        default: "examples/message_inattendu_test.json"
+        default: "claude-engine/v/s8.html"
       output_name:
         description: "Nom du fichier MP4"
         required: true
-        default: "anim-py-video.mp4"
+        default: "anim-py-reference-test.mp4"
+  push:
+    paths:
+      - "scripts/render_reference_test.py"
+      - "claude-engine/v/s8.html"
+      - "requirements.txt"
+      - ".github/workflows/generate-video.yml"
 
 permissions:
   contents: read
@@ -18,7 +24,7 @@ permissions:
 jobs:
   render:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - name: Récupérer le dépôt
         uses: actions/checkout@v4
@@ -38,19 +44,20 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
+          python -m playwright install --with-deps chromium
 
       - name: Générer la vidéo
         env:
-          SCENARIO: ${{ inputs.scenario || 'examples/message_inattendu_test.json' }}
-          OUTPUT_NAME: ${{ inputs.output_name || 'anim-py-video.mp4' }}
+          HTML_SOURCE: ${{ inputs.html_source || 'claude-engine/v/s8.html' }}
+          OUTPUT_NAME: ${{ inputs.output_name || 'anim-py-reference-test.mp4' }}
         run: |
           mkdir -p output
-          python -m animpy --scenario "$SCENARIO" --output "output/$OUTPUT_NAME"
+          python scripts/render_reference_test.py --html "$HTML_SOURCE" --output "output/$OUTPUT_NAME"
 
       - name: Publier la vidéo
         uses: actions/upload-artifact@v4
         with:
-          name: anim-py-video
+          name: anim-py-reference-test
           path: output/*.mp4
           if-no-files-found: error
           retention-days: 7
