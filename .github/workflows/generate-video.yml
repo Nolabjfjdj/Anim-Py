@@ -1,6 +1,9 @@
 name: Generate video
 
 on:
+  push:
+    paths:
+      - 'examples/message_inattendu_test.json'
   workflow_dispatch:
     inputs:
       scenario:
