@@ -314,7 +314,6 @@ function titleOverlay(scene,t,range){
  }
 }
 function drawMovie(t){
- NOW=t;
  if(t<movieRanges[0].start){
   X.setTransform(1,0,0,1,0,0);X.fillStyle="#242039";X.fillRect(0,0,1920,1080);
   X.textAlign="center";X.fillStyle="#fff";X.font="bold 78px sans-serif";
@@ -331,7 +330,7 @@ function drawMovie(t){
  const target=entry?({hugo:810,mathis:1120,lea:1120,emma:1510,lucas:1210,sarah:650,theo:1650}[entry.speaker]||960):960;
  const pan=960+(target-960)*.16+Math.sin(local*.22)*12;
  const zoom=scene.bg==="home"?.82:scene.cast.length>4?.76:1.04;
- cam0(pan,540,zoom);
+ X.translate(960,540);X.scale(zoom,zoom);X.translate(-pan,-540);
  backgroundMovie(scene.bg,t);
  let actors=[];
  if(range.scene===0){
