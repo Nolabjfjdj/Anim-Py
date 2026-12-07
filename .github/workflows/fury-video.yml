@@ -1,0 +1,45 @@
+name: Fury video
+
+on:
+  workflow_dispatch:
+    inputs:
+      duration:
+        description: Durée de la séquence en secondes
+        required: true
+        default: "4.8"
+  push:
+    paths:
+      - "fury/**"
+      - ".github/workflows/fury-video.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  render-fury:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v4
+      - name: Installer Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Installer FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+      - name: Installer Pillow
+        run: python -m pip install "Pillow>=10.4,<13"
+      - name: Générer la séquence Fury
+        env:
+          FURY_DURATION: ${{ inputs.duration || '4.8' }}
+        run: python fury/generate.py --duration "$FURY_DURATION" --output output/fury-test.mp4
+      - name: Publier la vidéo
+        uses: actions/upload-artifact@v4
+        with:
+          name: fury-video
+          path: output/fury-test.mp4
+          if-no-files-found: error
+          retention-days: 7
