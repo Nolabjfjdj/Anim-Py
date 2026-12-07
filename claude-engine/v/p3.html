@@ -80,11 +80,10 @@ function person(id,o){
  for(const s of [-1,1])E(s*132,12,24,30,c.skin,6);
  E(0,0,138,134,c.skin,7);
  const fx=look*26,fy=down*20,m=o.mood||'';
- const blink=((t+{hugo:0,mathis:1.4,lea:2.2,emma:.7}[id])%3.3)<.12||o.shut;
+ const blink=((t+{hugo:0,mathis:1.4,lea:2.2,emma:.7}[id])%3.3)<.12||o.shut||o.closed;
  for(const s of [-1,1]){const ex=fx+s*48,ey=fy+4;
-  if(m=='laugh'){L([[ex-22,ey+8],[ex,ey-12],[ex+22,ey+8]],9,INK)}
-  else if(blink){L([[ex-20,ey],[ex+20,ey]],8,INK)}
-  else{const big=(m=='panic'||m=='shock')?1.2:1,rx=22*big,ry=29*big;
+  if(blink){L([[ex-20,ey],[ex+20,ey]],8,INK)}
+  else{const big=(m=='panic'||m=='shock')?1.2:1,rx=22*big,ry=m=='laugh'?16:29;
    const lid={tired:.4,skeptic:.36,sly:.34,shy:.1}[m]??0,ly=ey-ry+lid*2*ry,px=ex+look*7,py=ey+down*10;
    X.save();if(lid){X.beginPath();X.rect(px-60,ly+down*10,120,120);X.clip()}
    E(px,py,rx,ry,'#0d0b10',0);E(px-7,py+(lid?3:-10),8,9,'#fff',0);E(px+8,py+12,4.5,4.5,'#fff',0);X.restore();
