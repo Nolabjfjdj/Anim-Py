@@ -32,9 +32,11 @@ Il :
 3. installe le CLI Rigby2D ;
 4. lance AutoRig ;
 5. valide et inspecte le projet `.rigby` ;
-6. publie les calques, le PSD et le projet comme artefact GitHub Actions pendant 7 jours.
+6. cree une animation de test `bounce-test` de 0,8 seconde sur le bassin ;
+7. valide l'animation et tente un rendu WebM transparent avec Chromium ;
+8. publie les calques, le PSD, le projet et le rendu eventuel comme artefact GitHub Actions pendant 7 jours.
 
-Le workflow ne rend pas encore de MP4 : le rendu video Rigby2D depend de son environnement de rendu GPU/Chromium. L'objectif de cette premiere execution est de verifier que le personnage peut etre importe et rigge proprement.
+Le mouvement `bounce-test` est uniquement un test technique provisoire. Il ne reproduit pas encore exactement le rythme de la video TikTok, qui devra etre fournie pour mesurer les temps de rebond image par image. Le rendu peut aussi echouer si Chromium ne parvient pas a initialiser WebGL sur le runner GitHub.
 
 ## Lancer localement
 
@@ -56,4 +58,4 @@ npx rigby --help
 
 ## Etat
 
-Le decoupage des calques est automatise et reproductible. La qualite du rig et les mouvements doivent etre controles sur l'artefact genere avant de remplacer le moteur SVG existant.
+Le decoupage des calques, l'AutoRig et la validation sont automatises. Le mouvement de rebond est un premier essai, pas une animation finale. La qualite du rig, les articulations et le rendu doivent etre controles avant de remplacer le moteur SVG existant.
