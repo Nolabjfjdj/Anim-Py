@@ -1,28 +1,22 @@
 # Fury
 
-Projet de generation de courtes animations furry, independant des autres rendus Anim-Py.
+Projet autonome de dessins et animations furry. Le montage, les introductions, textes et commentaires restent realises par l'utilisateur.
 
-## Responsabilites
+## Moteur graphique
 
-- Le montage d'introduction, les textes et les commentaires sont realises par l'utilisateur.
-- Ce dossier produit uniquement les dessins et les animations du personnage.
-- Le rendu de test est exporte en MP4 vertical, sans montage ni audio ajoute.
+`generate.py` construit le personnage en SVG vectoriel avec courbes, contours, gradients, couches de fourrure, reflets des yeux et details du visage. Chaque image est rasterisee en haute resolution puis reduite avec un filtre de qualite avant encodage MP4.
 
-## Rendu actuel
-
-Le moteur `generate.py` dessine un personnage chibi a fourrure creme et brune, avec oreilles, cheveux, vetements sombres et queue touffue. Le mouvement de rebond est synchronise sur un cycle periodique de 1,25 Hz, avec un leger suivi de la queue et des jambes.
+Le dessin est separe du calcul temporel de l'animation dans le code : le cycle anime le rebond du corps, une deformation verticale subtile, le balancement de la queue et le clignement des yeux.
 
 ## Lancer localement
 
+Dependances : Python, CairoSVG et FFmpeg.
+
 ```bash
-python -m pip install Pillow
+python -m pip install "CairoSVG>=2.7,<3"
 python fury/generate.py --duration 4.8 --output output/fury-test.mp4
 ```
 
-FFmpeg doit etre installe.
+## Workflow independant
 
-## Workflow GitHub Actions
-
-Le workflow `.github/workflows/fury-video.yml` est distinct. Il se lance manuellement ou lors d'une modification dans `fury/`. Il ne modifie pas les workflows existants.
-
-L'export est disponible comme artefact `fury-video` pendant 7 jours.
+`.github/workflows/fury-video.yml` se declenche manuellement ou lors d'une modification dans `fury/`. Il ne lance pas et ne modifie pas les autres workflows. La video est publiee comme artefact `fury-video` pendant 7 jours.
