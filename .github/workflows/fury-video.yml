@@ -30,7 +30,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg
-      - name: Installer Pillow
+      - name: Installer le moteur SVG
         run: python -m pip install "CairoSVG>=2.7,<3"
       - name: Générer la séquence Fury
         env:
