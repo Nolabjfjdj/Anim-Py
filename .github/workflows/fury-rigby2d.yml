@@ -1,6 +1,10 @@
 name: Fury Rigby2D integration test
 
 on:
+  push:
+    paths:
+      - "fury/rigby2d/**"
+      - ".github/workflows/fury-rigby2d.yml"
   workflow_dispatch:
     inputs:
       layered_artwork:
