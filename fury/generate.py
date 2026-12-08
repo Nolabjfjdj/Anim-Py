@@ -46,11 +46,15 @@ def svg_frame(t):
   <path d="M239 605 Q222 620 230 641 Q238 653 268 650 Q288 648 283 628 Q278 611 259 611Z" fill="#f8eee8" stroke="#765448" stroke-width="3"/>
   <path d="M306 628 Q299 648 323 652 Q356 656 364 640 Q368 621 344 611 L324 611Z" fill="#f8eee8" stroke="#765448" stroke-width="3"/>
   <path d="M244 622 Q254 629 269 623 M316 624 Q330 632 347 622" fill="none" stroke="#d3b6a6" stroke-width="2"/>
-  <path d="M-25 273 C-33 292 -30 323 -23 348 Q0 365 23 348 C30 323 33 292 25 273Z" fill="url(#fur)" stroke="#765448" stroke-width="3"/>
+  <path d="M263 273 C255 292 258 323 265 348 Q288 365 311 348 C318 323 321 292 313 273Z" fill="url(#fur)" stroke="#765448" stroke-width="3"/>
   <path d="M238 386 Q218 399 211 451 Q206 476 222 485 Q237 492 244 473 L260 419Z" fill="url(#fur)" stroke="#765448" stroke-width="3"/>
   <path d="M335 386 Q357 400 365 451 Q370 476 354 485 Q339 492 332 473 L316 419Z" fill="url(#fur)" stroke="#765448" stroke-width="3"/>
   <path d="M224 347 Q239 321 269 321 L307 321 Q337 321 352 347 L354 464 Q344 495 288 495 Q233 495 222 464Z" fill="url(#shirt)" stroke="#171515" stroke-width="4"/>
   <path d="M242 362 Q263 379 288 375 Q316 379 337 361" fill="none" stroke="#685b56" stroke-width="3" opacity=".55"/>
+  <path d="M232 351 Q249 334 269 334 M344 351 Q327 334 307 334" fill="none" stroke="#5b4b47" stroke-width="2.5" opacity=".65"/>
+  <path d="M258 344 Q288 357 318 344" fill="none" stroke="#171515" stroke-width="3" opacity=".7"/>
+  <path d="M252 390 Q268 401 276 399 M324 390 Q308 401 300 399 M265 450 Q276 458 280 457 M311 450 Q300 458 296 457" fill="none" stroke="#75645d" stroke-width="2" opacity=".45"/>
+  <path d="M237 376 Q226 402 231 431 M339 376 Q350 402 345 431" fill="none" stroke="#100f10" stroke-width="2" opacity=".5"/>
   <path d="M246 413 Q259 430 262 466 M328 411 Q315 436 315 466" fill="none" stroke="#514744" stroke-width="2" opacity=".55"/>
   <path d="M258 491 Q288 501 319 491 L324 554 Q288 568 251 554Z" fill="#302a29" stroke="#171515" stroke-width="4"/>
   <path d="M288 500 L288 559 M274 506 Q288 514 301 506" fill="none" stroke="#62514b" stroke-width="2"/>
@@ -65,6 +69,8 @@ def svg_frame(t):
   <path d="M-81 278 Q-53 294 -25 286 Q0 300 25 286 Q54 295 81 278" fill="none" stroke="#e8d0c3" stroke-width="4"/>
   <path d="M-90 203 Q-103 170 -79 145 Q-62 126 -35 139 Q-11 114 7 138 Q32 117 50 143 Q79 125 93 161 Q109 191 88 224 Q70 198 55 191 Q35 215 14 190 Q-9 215 -28 190 Q-54 215 -69 194Z" fill="url(#hair)" stroke="#50372f" stroke-width="4" stroke-linejoin="round"/>
   <path d="M-86 183 Q-69 145 -42 147 Q-20 133 -5 156 Q12 132 32 151 Q56 136 78 169" fill="none" stroke="#c09378" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+  <path d="M-95 194 Q-107 214 -94 233 M-83 210 Q-96 232 -82 250 M-70 222 Q-80 244 -66 260 M-55 235 Q-63 253 -51 268 M95 194 Q107 214 94 233 M83 210 Q96 232 82 250 M70 222 Q80 244 66 260 M55 235 Q63 253 51 268" fill="none" stroke="#f8e9df" stroke-width="3" stroke-linecap="round"/>
+  <path d="M-65 178 Q-53 151 -37 146 M-35 179 Q-26 151 -12 145 M-4 177 Q2 151 15 145 M26 179 Q39 151 52 153 M55 184 Q70 160 82 170" fill="none" stroke="#bd9279" stroke-width="2" stroke-linecap="round" opacity=".85"/>
   <path d="M-73 191 Q-62 166 -46 158 M-48 200 Q-33 168 -19 155 M-16 193 Q-6 164 5 151 M16 194 Q27 166 43 159 M46 190 Q60 169 73 172" fill="none" stroke="#d0a087" stroke-width="2.4" stroke-linecap="round"/>
   <path d="M-82 205 Q-94 222 -84 240 M-64 212 Q-76 236 -65 252 M-41 209 Q-50 237 -37 252 M65 210 Q78 232 67 250 M84 205 Q96 226 85 242" fill="none" stroke="#5b3e34" stroke-width="3" stroke-linecap="round"/>
   <path d="M-60 224 Q-58 204 -36 205 Q-12 205 -11 228 Q-14 248 -37 248 Q-57 246 -60 224Z" fill="#fff7f0" opacity=".92"/>
@@ -80,6 +86,8 @@ def svg_frame(t):
   <path d="M-58 204 Q-37 193 -15 205 M15 205 Q37 193 58 204" fill="none" stroke="#4b332d" stroke-width="5" stroke-linecap="round"/>
   <path d="M-13 258 Q0 247 13 258 Q9 269 0 269 Q-9 269 -13 258Z" fill="#765044"/>
   <path d="M0 269 Q-2 278 -10 280 M0 269 Q2 278 10 280" fill="none" stroke="#8e6455" stroke-width="2"/>
+  <path d="M-24 264 Q-17 257 -10 263 M10 263 Q17 257 24 264" fill="none" stroke="#c59e8b" stroke-width="2" opacity=".8"/>
+  <path d="M-19 286 Q-12 291 -5 288 M5 288 Q12 291 19 286" fill="none" stroke="#d8bdae" stroke-width="1.8"/>
   <path d="M-28 276 Q-17 284 -7 278 M7 278 Q17 284 28 276" fill="none" stroke="#fff3eb" stroke-width="5" stroke-linecap="round"/>
   <path d="M-98 222 Q-105 235 -95 249 M98 222 Q105 235 95 249" fill="none" stroke="#fff4ec" stroke-width="5" stroke-linecap="round"/>
   {"".join(f'<path d="M{x} {y} q {dx} {dy} {dx2} {dy2}" fill="none" stroke="{color}" stroke-width="{width}" stroke-linecap="round" opacity=".78"/>' for x,y,dx,dy,dx2,dy2,color,width in [(-90,240,5,8,12,10,"#fff4eb",2),(-79,258,5,7,12,6,"#d8bbaa",2),(-62,275,7,4,13,3,"#fff4eb",2),(90,240,-5,8,-12,10,"#fff4eb",2),(79,258,-5,7,-12,6,"#d8bbaa",2),(62,275,-7,4,-13,3,"#fff4eb",2),(-25,292,5,4,10,3,"#fff8f1",2),(25,292,-5,4,-10,3,"#fff8f1",2)])}
