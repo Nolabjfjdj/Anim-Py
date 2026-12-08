@@ -1,48 +1,59 @@
 # Fury - integration Rigby2D
 
-Cette integration est independante du moteur SVG existant. Elle n'est pas appelee par le workflow Fury historique et ne modifie aucun autre workflow.
+Cette integration est independante du moteur SVG existant. Son workflow ne declenche aucun autre workflow du depot.
 
-## Pourquoi Rigby2D
+## Reference et preparation des calques
 
-Rigby2D est un editeur d'animation 2D a squelette, open source sous licence MIT ou Apache-2.0. Son CLI Node.js sait inspecter, valider, auto-rigger un PSD en couches et rendre des animations en MP4, WebM ou sequence PNG.
+La reference fournie est conservee dans `source/reference.webp`. Le script `prepare_layers.py` utilise OpenCV GrabCut et des zones de decoupe guidees pour produire huit PNG transparents de meme taille : queue, deux jambes, short, deux bras, torse et tete.
 
-Documentation officielle :
+Les PNG sont gardes sur le canevas complet afin de conserver leur position relative lors de l'import. Le script produit aussi `assembled-preview.png` pour controler le remontage.
+
+Important : ce decoupage est une premiere preparation semi-automatique, pas une reconstruction magique des pixels caches. Les parties masquees par le torse ou les vetements ne sont pas inventees. Les articulations doivent donc rester modestes avant retouche des calques et ajout de recouvrements propres.
+
+## Rigby2D
+
+Rigby2D est un editeur d'animation 2D a squelette open source sous licence MIT ou Apache-2.0.
+
 - https://rigby2d.com/docs/
 - https://rigby2d.com/docs/cli.html
-- https://rigby2d.com/docs/export.html
+- https://rigby2d.com/docs/importing-art.html
+- https://rigby2d.com/docs/autorig.html
 - https://github.com/jaisurya-dev-art/rigby2d
 
-## Limite importante de l'image de reference
+AutoRig transforme une illustration en couches en squelette, meshes, poids et IK. Il ne decoupe pas une illustration aplatie tout seul : c'est pourquoi les calques sont prepares avant son execution.
 
-L'image actuelle du personnage est une illustration aplatie. Le rigging automatique documente attend un PSD avec des calques de parties du corps, ou un projet Rigby2D existant. Un fichier PNG aplati ne donne pas au logiciel les bras, jambes, cheveux, queue et vetements separes.
+## Workflow isole
 
-Il faut donc preparer une illustration en couches avant de pouvoir obtenir un rig utilisable. Ne pas lancer l'auto-rig sur une image aplatie en pretendant que les articulations seront correctes.
+`.github/workflows/fury-rigby2d.yml` se declenche uniquement lors d'un changement dans `fury/rigby2d/**`, lors d'un changement de son propre fichier, ou manuellement.
 
-## Workflow d'essai
+Il :
+1. separe la reference en PNG transparents de meme canevas ;
+2. assemble les couches en PSD ;
+3. installe le CLI Rigby2D ;
+4. lance AutoRig ;
+5. valide et inspecte le projet `.rigby` ;
+6. publie les calques, le PSD et le projet comme artefact GitHub Actions pendant 7 jours.
 
-Le workflow `.github/workflows/fury-rigby2d.yml` est volontairement declenche uniquement a la main. Il clone Rigby2D, installe ses dependances et verifie les commandes CLI. Si un PSD en couches est present dans le depot, le workflow peut aussi :
-1. generer un projet `.rigby` par AutoRig ;
-2. inspecter le projet ;
-3. rendre une previsualisation WebM.
-
-Le workflow se declenche uniquement lors de changements dans `fury/rigby2d/` ou dans son propre fichier, ou a la demande. Il ne lance pas le workflow SVG.
+Le workflow ne rend pas encore de MP4 : le rendu video Rigby2D depend de son environnement de rendu GPU/Chromium. L'objectif de cette premiere execution est de verifier que le personnage peut etre importe et rigge proprement.
 
 ## Lancer localement
 
-Prerequis : Node.js 20+, npm et FFmpeg.
+Prerequis : Python 3.11+, OpenCV, Pillow, NumPy, ImageMagick, Node.js 20+.
+
+```bash
+python -m pip install numpy pillow opencv-python-headless
+python fury/rigby2d/prepare_layers.py
+```
+
+Le workflow GitHub assemble ensuite le PSD et lance Rigby2D CLI. Pour installer le CLI localement :
 
 ```bash
 git clone https://github.com/jaisurya-dev-art/rigby2d.git
 cd rigby2d
 npm install
-node bin/rigby.js --help
-node bin/rigby.js autorig /chemin/vers/personnage-en-calques.psd --out personnage.rigby
-node bin/rigby.js inspect personnage.rigby
-node bin/rigby.js render personnage.rigby --all --out preview.webm
+npx rigby --help
 ```
-
-Le rendu CLI utilise l'application Rigby2D ou Chromium/Playwright avec GPU selon le moteur choisi. Les runners GitHub Actions peuvent ne pas avoir de GPU materiel ; le test CLI ne garantit donc pas que le rendu accelere fonctionnera dans CI.
 
 ## Etat
 
-Integration initiale : verification du CLI et pipeline optionnel pour un PSD en couches. Aucun rig de notre personnage n'est encore pret, car le PSD en couches n'a pas ete fourni.
+Le decoupage des calques est automatise et reproductible. La qualite du rig et les mouvements doivent etre controles sur l'artefact genere avant de remplacer le moteur SVG existant.
