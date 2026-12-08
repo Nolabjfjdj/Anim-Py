@@ -25,7 +25,7 @@ Le workflow `.github/workflows/fury-rigby2d.yml` est volontairement declenche un
 2. inspecter le projet ;
 3. rendre une previsualisation WebM.
 
-Le workflow ne se declenche pas sur les changements du reste de `fury/` et ne lance pas le workflow SVG.
+Le workflow se declenche uniquement lors de changements dans `fury/rigby2d/` ou dans son propre fichier, ou a la demande. Il ne lance pas le workflow SVG.
 
 ## Lancer localement
 
