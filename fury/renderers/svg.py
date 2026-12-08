@@ -1,5 +1,5 @@
 import math
-from .animation import pose_at
+from animation import pose_at
 
 WIDTH, HEIGHT = 576, 720
 
