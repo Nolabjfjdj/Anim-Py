@@ -35,8 +35,8 @@ def svg_frame(t):
 <ellipse cx="288" cy="645" rx="150" ry="17" fill="#b98f9d" opacity=".22" filter="url(#shadow)"/>
 <g transform="translate(0 {-lift:.2f})">
  <g transform="translate(288 430) rotate({tail_angle:.2f})">
-  <path d="M47 0 C88 -70 150 -99 191 -77 C230 -56 234 -5 210 31 C184 70 126 78 86 48 C65 33 53 17 47 0Z" fill="url(#tail)" stroke="#543a31" stroke-width="4" stroke-linejoin="round"/>
-  <path d="M92 21 C120 -26 161 -52 202 -40 C222 -13 207 22 181 39 C150 61 116 48 92 21Z" fill="#f1d8c8"/>
+  <path d="M42 8 Q57 -19 72 -36 Q68 -65 102 -75 Q120 -105 151 -92 Q180 -108 199 -82 Q230 -75 232 -43 Q252 -15 230 13 Q222 49 188 57 Q160 82 128 65 Q97 73 79 48 Q52 43 42 8Z" fill="url(#tail)" stroke="#543a31" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M99 23 Q118 -13 145 -20 Q164 -42 190 -34 Q216 -24 218 1 Q205 35 177 43 Q143 61 116 42Z" fill="#f1d8c8"/>
   <path d="M105 17 Q131 -18 165 -27 M125 31 Q157 2 190 -1 M145 42 Q177 26 195 17" fill="none" stroke="#fff0e7" stroke-width="5" stroke-linecap="round" opacity=".7"/>
   {"".join(f'<path d="M{70+i*5} {5+math.sin(i)*10:.1f} q 35 -42 70 -53" fill="none" stroke="#d4aa91" stroke-width="1.8" opacity=".7"/>' for i in range(16))}
  </g>
@@ -47,17 +47,19 @@ def svg_frame(t):
   <path d="M306 628 Q299 648 323 652 Q356 656 364 640 Q368 621 344 611 L324 611Z" fill="#f8eee8" stroke="#765448" stroke-width="3"/>
   <path d="M244 622 Q254 629 269 623 M316 624 Q330 632 347 622" fill="none" stroke="#d3b6a6" stroke-width="2"/>
   <path d="M263 273 C255 292 258 323 265 348 Q288 365 311 348 C318 323 321 292 313 273Z" fill="url(#fur)" stroke="#765448" stroke-width="3"/>
-  <path d="M238 386 Q218 399 211 451 Q206 476 222 485 Q237 492 244 473 L260 419Z" fill="url(#fur)" stroke="#765448" stroke-width="3"/>
-  <path d="M335 386 Q357 400 365 451 Q370 476 354 485 Q339 492 332 473 L316 419Z" fill="url(#fur)" stroke="#765448" stroke-width="3"/>
-  <path d="M224 347 Q239 321 269 321 L307 321 Q337 321 352 347 L354 464 Q344 495 288 495 Q233 495 222 464Z" fill="url(#shirt)" stroke="#171515" stroke-width="4"/>
+  <path d="M238 374 Q220 395 214 435 Q209 460 222 470 Q238 480 248 456 L265 411Z" fill="url(#fur)" stroke="#765448" stroke-width="3"/>
+  <path d="M338 374 Q356 395 362 435 Q367 460 354 470 Q338 480 328 456 L311 411Z" fill="url(#fur)" stroke="#765448" stroke-width="3"/>
+  <path d="M251 326 Q268 316 288 318 Q308 316 325 326 L351 340 Q365 348 374 379 L360 397 L343 389 L352 464 Q345 486 288 488 Q231 486 224 464 L233 389 L216 397 L202 379 Q211 348 225 340Z" fill="url(#shirt)" stroke="#171515" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M258 330 Q288 344 318 330" fill="none" stroke="#685b56" stroke-width="3" opacity=".55"/>
   <path d="M242 362 Q263 379 288 375 Q316 379 337 361" fill="none" stroke="#685b56" stroke-width="3" opacity=".55"/>
   <path d="M232 351 Q249 334 269 334 M344 351 Q327 334 307 334" fill="none" stroke="#5b4b47" stroke-width="2.5" opacity=".65"/>
   <path d="M258 344 Q288 357 318 344" fill="none" stroke="#171515" stroke-width="3" opacity=".7"/>
   <path d="M252 390 Q268 401 276 399 M324 390 Q308 401 300 399 M265 450 Q276 458 280 457 M311 450 Q300 458 296 457" fill="none" stroke="#75645d" stroke-width="2" opacity=".45"/>
   <path d="M237 376 Q226 402 231 431 M339 376 Q350 402 345 431" fill="none" stroke="#100f10" stroke-width="2" opacity=".5"/>
   <path d="M246 413 Q259 430 262 466 M328 411 Q315 436 315 466" fill="none" stroke="#514744" stroke-width="2" opacity=".55"/>
-  <path d="M258 491 Q288 501 319 491 L324 554 Q288 568 251 554Z" fill="#302a29" stroke="#171515" stroke-width="4"/>
-  <path d="M288 500 L288 559 M274 506 Q288 514 301 506" fill="none" stroke="#62514b" stroke-width="2"/>
+  <path d="M232 480 Q258 490 288 487 Q318 490 344 480 L338 548 Q315 560 288 553 Q261 560 238 548Z" fill="#302a29" stroke="#171515" stroke-width="4"/>
+  <path d="M288 490 L288 554 M238 519 Q259 526 276 520 M300 520 Q319 526 338 519" fill="none" stroke="#62514b" stroke-width="2"/>
+  <path d="M269 493 Q288 500 307 493" fill="none" stroke="#62514b" stroke-width="2"/>
  </g>
  <g transform="translate(288 0)">
   <path d="M-91 206 L-112 102 Q-117 66 -84 84 L-24 131Z" fill="url(#hair)" stroke="#51382f" stroke-width="4" stroke-linejoin="round"/>
