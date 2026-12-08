@@ -20,3 +20,5 @@ python fury/generate.py --duration 4.8 --output output/fury-test.mp4
 ## Workflow independant
 
 `.github/workflows/fury-video.yml` se declenche manuellement ou lors d'une modification dans `fury/`. Il ne lance pas et ne modifie pas les autres workflows. La video est publiee comme artefact `fury-video` pendant 7 jours.
+
+Le rendu courant est une premiere base de travail visuelle, a comparer au personnage de reference et a affiner apres validation.
