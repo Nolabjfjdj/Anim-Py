@@ -28,6 +28,8 @@ def svg_frame(t):
   <path d="M42 8 Q57 -19 72 -36 Q68 -65 102 -75 Q120 -105 151 -92 Q180 -108 199 -82 Q230 -75 232 -43 Q252 -15 230 13 Q222 49 188 57 Q160 82 128 65 Q97 73 79 48 Q52 43 42 8Z" fill="url(#tail)" stroke="#543a31" stroke-width="4" stroke-linejoin="round"/>
   <path d="M99 23 Q118 -13 145 -20 Q164 -42 190 -34 Q216 -24 218 1 Q205 35 177 43 Q143 61 116 42Z" fill="#f1d8c8"/>
   <path d="M105 17 Q131 -18 165 -27 M125 31 Q157 2 190 -1 M145 42 Q177 26 195 17" fill="none" stroke="#fff0e7" stroke-width="5" stroke-linecap="round" opacity=".7"/>
+  <path d="M75 -29 Q91 -56 112 -61 M91 -6 Q111 -38 132 -47 M113 16 Q135 -12 157 -22 M142 34 Q163 9 188 3 M164 48 Q188 30 207 25 M84 28 Q99 13 111 7" fill="none" stroke="#e1b99f" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+  <path d="M112 -65 Q125 -82 145 -84 M151 -77 Q173 -91 191 -76 M195 -68 Q217 -58 221 -38 M218 5 Q216 29 194 43" fill="none" stroke="#604337" stroke-width="2" stroke-linecap="round" opacity=".55"/>
   {"".join(f'<path d="M{70+i*5} {5+math.sin(i)*10:.1f} q 35 -42 70 -53" fill="none" stroke="#d4aa91" stroke-width="1.8" opacity=".7"/>' for i in range(16))}
  </g>
  <g transform="translate(288 0) scale(1 {squash:.4f}) translate(-288 0)">
@@ -36,6 +38,7 @@ def svg_frame(t):
   <path d="M239 605 Q222 620 230 641 Q238 653 268 650 Q288 648 283 628 Q278 611 259 611Z" fill="#f8eee8" stroke="#765448" stroke-width="3"/>
   <path d="M306 628 Q299 648 323 652 Q356 656 364 640 Q368 621 344 611 L324 611Z" fill="#f8eee8" stroke="#765448" stroke-width="3"/>
   <path d="M244 622 Q254 629 269 623 M316 624 Q330 632 347 622" fill="none" stroke="#d3b6a6" stroke-width="2"/>
+  <path d="M244 566 Q249 580 246 591 M257 559 Q261 575 258 588 M273 555 Q276 570 274 583 M311 557 Q314 573 312 587 M328 564 Q331 578 328 591 M342 559 Q345 575 342 587" fill="none" stroke="#fff5ed" stroke-width="1.8" stroke-linecap="round" opacity=".8"/>
   <path d="M263 273 C255 292 258 323 265 348 Q288 365 311 348 C318 323 321 292 313 273Z" fill="url(#fur)" stroke="#765448" stroke-width="3"/>
   <path d="M238 374 Q220 395 214 435 Q209 460 222 470 Q238 480 248 456 L265 411Z" fill="url(#fur)" stroke="#765448" stroke-width="3"/>
   <path d="M338 374 Q356 395 362 435 Q367 460 354 470 Q338 480 328 456 L311 411Z" fill="url(#fur)" stroke="#765448" stroke-width="3"/>
@@ -46,6 +49,7 @@ def svg_frame(t):
   <path d="M258 344 Q288 357 318 344" fill="none" stroke="#171515" stroke-width="3" opacity=".7"/>
   <path d="M252 390 Q268 401 276 399 M324 390 Q308 401 300 399 M265 450 Q276 458 280 457 M311 450 Q300 458 296 457" fill="none" stroke="#75645d" stroke-width="2" opacity=".45"/>
   <path d="M237 376 Q226 402 231 431 M339 376 Q350 402 345 431" fill="none" stroke="#100f10" stroke-width="2" opacity=".5"/>
+  <path d="M230 410 Q235 420 233 432 M225 433 Q230 443 228 454 M239 443 Q242 451 240 460 M346 410 Q341 420 343 432 M351 433 Q346 443 348 454 M337 443 Q334 451 336 460" fill="none" stroke="#f1ddcf" stroke-width="1.7" stroke-linecap="round" opacity=".8"/>
   <path d="M246 413 Q259 430 262 466 M328 411 Q315 436 315 466" fill="none" stroke="#514744" stroke-width="2" opacity=".55"/>
   <path d="M232 480 Q258 490 288 487 Q318 490 344 480 L338 548 Q315 560 288 553 Q261 560 238 548Z" fill="#302a29" stroke="#171515" stroke-width="4"/>
   <path d="M288 490 L288 554 M238 519 Q259 526 276 520 M300 520 Q319 526 338 519" fill="none" stroke="#62514b" stroke-width="2"/>
@@ -59,11 +63,13 @@ def svg_frame(t):
   <path d="M-104 204 Q-116 246 -84 278 Q-59 302 0 302 Q59 302 84 278 Q116 246 104 204 Q96 143 0 137 Q-96 143 -104 204Z" fill="url(#fur)" stroke="#6b4b3e" stroke-width="4"/>
   <path d="M-88 257 Q-72 275 -58 263 Q-40 286 -20 272 Q0 294 20 272 Q43 287 60 263 Q78 278 91 253" fill="none" stroke="#fff5ed" stroke-width="12" stroke-linecap="round"/>
   <path d="M-81 278 Q-53 294 -25 286 Q0 300 25 286 Q54 295 81 278" fill="none" stroke="#e8d0c3" stroke-width="4"/>
+  <path d="M-100 225 Q-94 236 -87 240 M-96 247 Q-87 256 -78 259 M-83 267 Q-73 275 -62 277 M-67 282 Q-55 289 -43 289 M-40 291 Q-28 296 -16 294 M100 225 Q94 236 87 240 M96 247 Q87 256 78 259 M83 267 Q73 275 62 277 M67 282 Q55 289 43 289 M40 291 Q28 296 16 294" fill="none" stroke="#fff8f1" stroke-width="2" stroke-linecap="round" opacity=".85"/>
   <path d="M-90 203 Q-103 170 -79 145 Q-62 126 -35 139 Q-11 114 7 138 Q32 117 50 143 Q79 125 93 161 Q109 191 88 224 Q70 198 55 191 Q35 215 14 190 Q-9 215 -28 190 Q-54 215 -69 194Z" fill="url(#hair)" stroke="#50372f" stroke-width="4" stroke-linejoin="round"/>
   <path d="M-86 183 Q-69 145 -42 147 Q-20 133 -5 156 Q12 132 32 151 Q56 136 78 169" fill="none" stroke="#c09378" stroke-width="5" stroke-linecap="round" opacity=".8"/>
   <path d="M-95 194 Q-107 214 -94 233 M-83 210 Q-96 232 -82 250 M-70 222 Q-80 244 -66 260 M-55 235 Q-63 253 -51 268 M95 194 Q107 214 94 233 M83 210 Q96 232 82 250 M70 222 Q80 244 66 260 M55 235 Q63 253 51 268" fill="none" stroke="#f8e9df" stroke-width="3" stroke-linecap="round"/>
   <path d="M-65 178 Q-53 151 -37 146 M-35 179 Q-26 151 -12 145 M-4 177 Q2 151 15 145 M26 179 Q39 151 52 153 M55 184 Q70 160 82 170" fill="none" stroke="#bd9279" stroke-width="2" stroke-linecap="round" opacity=".85"/>
   <path d="M-73 191 Q-62 166 -46 158 M-48 200 Q-33 168 -19 155 M-16 193 Q-6 164 5 151 M16 194 Q27 166 43 159 M46 190 Q60 169 73 172" fill="none" stroke="#d0a087" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M-89 183 Q-82 166 -69 159 M-71 188 Q-63 166 -53 161 M-51 181 Q-43 159 -31 153 M-28 178 Q-23 157 -13 151 M-5 177 Q0 158 8 151 M19 178 Q27 158 37 155 M43 181 Q52 162 62 163 M64 188 Q73 172 82 176" fill="none" stroke="#dcb49b" stroke-width="1.6" stroke-linecap="round" opacity=".9"/>
   <path d="M-82 205 Q-94 222 -84 240 M-64 212 Q-76 236 -65 252 M-41 209 Q-50 237 -37 252 M65 210 Q78 232 67 250 M84 205 Q96 226 85 242" fill="none" stroke="#5b3e34" stroke-width="3" stroke-linecap="round"/>
   <path d="M-60 224 Q-58 204 -36 205 Q-12 205 -11 228 Q-14 248 -37 248 Q-57 246 -60 224Z" fill="#fff7f0" opacity=".92"/>
   <path d="M11 228 Q12 205 36 205 Q58 204 60 224 Q57 246 37 248 Q14 248 11 228Z" fill="#fff7f0" opacity=".92"/>
