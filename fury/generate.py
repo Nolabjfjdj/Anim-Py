@@ -7,7 +7,7 @@ from pathlib import Path
 
 import cairosvg
 
-WIDTH, HEIGHT, FPS, SCALE = 576, 720, 30, 2
+WIDTH, HEIGHT, FPS, SCALE = 576, 720, 30, 2\nRENDER_ENGINE = "cairosvg-vector"
 
 
 def svg_frame(t):
