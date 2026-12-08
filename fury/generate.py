@@ -4,105 +4,113 @@ import shutil
 import subprocess
 import tempfile
 from pathlib import Path
-from PIL import Image, ImageDraw
 
-W, H, FPS = 576, 720, 30
-OUTLINE = '#49352F'
+import cairosvg
 
-
-def poly(draw, points, fill, outline=OUTLINE, width=3):
-    draw.polygon(points, fill=fill)
-    draw.line(points + [points[0]], fill=outline, width=width, joint='curve')
+WIDTH, HEIGHT, FPS, SCALE = 576, 720, 30, 2
 
 
-def ellipse(draw, box, fill, outline=OUTLINE, width=3):
-    draw.ellipse(box, fill=fill, outline=outline, width=width)
-
-
-def draw_frame(t):
-    image = Image.new('RGB', (W, H), '#FCEAF1')
-    pixels = image.load()
-    for y in range(H):
-        q = y / H
-        color = (255, int(239 - 9 * q), int(245 - 2 * q))
-        for x in range(W):
-            pixels[x, y] = color
-    draw = ImageDraw.Draw(image)
+def svg_frame(t):
     phase = 2 * math.pi * 1.25 * t
-    bounce = (1 - math.cos(phase)) * 0.5
-    lift = 9 * bounce
-    cx, base = 286, 620 - lift
+    bounce = (1 - math.cos(phase)) / 2
+    lift = 12 * bounce
+    squash = 1 + 0.018 * math.cos(phase)
+    tail_angle = math.sin(phase - 0.7) * 5
+    arm_angle = math.sin(phase + 0.4) * 2.2
+    blink = (t % 3.7) < 0.11
+    eye_h = 2 if blink else 1
 
-    def p(x, y):
-        return (int(cx + x), int(base + y))
-
-    draw.ellipse((115, 624, 465, 666), fill='#E9CAD5')
-
-    tail_sway = math.sin(phase - 0.55) * 9
-    tail = [p(55, -178), p(111, -218 + tail_sway), p(171, -202 + tail_sway), p(204, -157 + tail_sway), p(181, -113 + tail_sway), p(130, -103), p(91, -128)]
-    poly(draw, tail, '#A96F53', width=4)
-    poly(draw, [p(117, -193 + tail_sway), p(165, -181 + tail_sway), p(184, -151 + tail_sway), p(160, -127 + tail_sway), p(126, -143)], '#F1D6C7', '#F1D6C7', 1)
-
-    leg_shift = math.sin(phase) * 2.5
-    for side in (-1, 1):
-        x = side * 25
-        ellipse(draw, (p(x - 18, -125)[0], p(x - 18, -125)[1], p(x + 18, -49)[0], p(x + 18, -49)[1]), '#A96F53')
-        ellipse(draw, (p(x - 25, -64 + leg_shift)[0], p(x - 25, -64 + leg_shift)[1], p(x + 24, -6 + leg_shift)[0], p(x + 24, -6 + leg_shift)[1]), '#F6E5D9')
-
-    poly(draw, [p(-48, -329), p(47, -329), p(73, -220), p(56, -123), p(-57, -123), p(-73, -220)], '#292323', width=5)
-    for side in (-1, 1):
-        arm = [p(side * 48, -314), p(side * 75, -296), p(side * 96, -225), p(side * 81, -207), p(side * 62, -223)]
-        poly(draw, arm, '#292323', width=4)
-        ellipse(draw, (p(side * 90 - 12, -229)[0], p(side * 90 - 12, -229)[1], p(side * 90 + 13, -201)[0], p(side * 90 + 13, -201)[1]), '#F1D8C8')
-
-    ellipse(draw, (p(-20, -372)[0], p(-20, -372)[1], p(20, -320)[0], p(20, -320)[1]), '#F2DCCF')
-    poly(draw, [p(-91, -480), p(-105, -574), p(-34, -536), p(-5, -481)], '#A96F53', width=5)
-    poly(draw, [p(91, -480), p(105, -574), p(34, -536), p(5, -481)], '#A96F53', width=5)
-    poly(draw, [p(-82, -493), p(-94, -555), p(-43, -529), p(-23, -492)], '#EFB8B1', '#EFB8B1', 1)
-    poly(draw, [p(82, -493), p(94, -555), p(43, -529), p(23, -492)], '#EFB8B1', '#EFB8B1', 1)
-    ellipse(draw, (p(-91, -535)[0], p(-91, -535)[1], p(91, -360)[0], p(91, -360)[1]), '#F1D9C9', width=5)
-
-    poly(draw, [p(-86, -431), p(-108, -417), p(-85, -402), p(-102, -388), p(-63, -389)], '#F4E6DC', width=3)
-    poly(draw, [p(86, -431), p(108, -417), p(85, -402), p(102, -388), p(63, -389)], '#F4E6DC', width=3)
-
-    poly(draw, [p(-91, -457), p(-103, -496), p(-78, -519), p(-89, -550), p(-43, -534), p(-18, -570), p(10, -540), p(53, -554), p(75, -522), p(102, -496), p(88, -451)], '#76503E', width=5)
-    poly(draw, [p(-89, -463), p(-73, -492), p(-50, -503), p(-30, -487), p(-7, -512), p(18, -490), p(42, -508), p(72, -486), p(91, -459), p(60, -442), p(31, -455), p(0, -441), p(-31, -453)], '#8A604A', width=3)
-    for points in ([p(-66, -489), p(-44, -516), p(-20, -523)], [p(-28, -478), p(-8, -516), p(12, -526)], [p(9, -479), p(33, -510), p(57, -510)], [p(45, -468), p(68, -490), p(80, -482)]):
-        draw.line(points, fill='#B9876D', width=3)
-
-    blink = (t % 3.8) < 0.12
-    for side in (-1, 1):
-        ex, ey = p(side * 34, -451)
-        if blink:
-            draw.line((ex - 15, ey, ex + 15, ey), fill='#392A28', width=5)
-        else:
-            ellipse(draw, (ex - 15, ey - 20, ex + 15, ey + 20), '#392A28', '#392A28', 1)
-            ellipse(draw, (ex - 7, ey - 12, ex + 1, ey - 3), '#FFF7F2', '#FFF7F2', 1)
-        draw.arc((ex - 18, ey - 34, ex + 17, ey - 22), 190, 350, fill=OUTLINE, width=3)
-    ellipse(draw, (p(-6, -414)[0], p(-6, -414)[1], p(6, -408)[0], p(6, -408)[1]), '#805448', '#805448', 1)
-    draw.arc((p(-13, -405)[0], p(-13, -405)[1], p(13, -389)[0], p(13, -389)[1]), 5, 175, fill='#75483E', width=3)
-    poly(draw, [p(-29, -333), p(-17, -350), p(0, -338), p(17, -350), p(29, -333), p(13, -320), p(-13, -320)], '#F4E6DC', width=2)
-    return image
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}" height="{HEIGHT}" viewBox="0 0 576 720">
+<defs>
+ <radialGradient id="bg"><stop stop-color="#fffafd"/><stop offset="1" stop-color="#f8dfe9"/></radialGradient>
+ <linearGradient id="fur" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f8e9df"/><stop offset=".48" stop-color="#e8cdbd"/><stop offset="1" stop-color="#c99f89"/></linearGradient>
+ <linearGradient id="hair" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#a77b62"/><stop offset=".5" stop-color="#76503f"/><stop offset="1" stop-color="#50372f"/></linearGradient>
+ <linearGradient id="shirt" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#403735"/><stop offset=".55" stop-color="#211e1e"/><stop offset="1" stop-color="#100f10"/></linearGradient>
+ <linearGradient id="tail" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#bd8c70"/><stop offset=".55" stop-color="#8b604a"/><stop offset="1" stop-color="#563c33"/></linearGradient>
+ <radialGradient id="iris"><stop stop-color="#a87950"/><stop offset=".65" stop-color="#5a382c"/><stop offset="1" stop-color="#241b1a"/></radialGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur stdDeviation="7"/></filter>
+</defs>
+<rect width="576" height="720" fill="url(#bg)"/>
+<ellipse cx="288" cy="645" rx="150" ry="17" fill="#b98f9d" opacity=".22" filter="url(#shadow)"/>
+<g transform="translate(0 {-lift:.2f})">
+ <g transform="translate(288 430) rotate({tail_angle:.2f})">
+  <path d="M47 0 C88 -70 150 -99 191 -77 C230 -56 234 -5 210 31 C184 70 126 78 86 48 C65 33 53 17 47 0Z" fill="url(#tail)" stroke="#543a31" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M92 21 C120 -26 161 -52 202 -40 C222 -13 207 22 181 39 C150 61 116 48 92 21Z" fill="#f1d8c8"/>
+  <path d="M105 17 Q131 -18 165 -27 M125 31 Q157 2 190 -1 M145 42 Q177 26 195 17" fill="none" stroke="#fff0e7" stroke-width="5" stroke-linecap="round" opacity=".7"/>
+  {"".join(f'<path d="M{70+i*5} {5+math.sin(i)*10:.1f} q 35 -42 70 -53" fill="none" stroke="#d4aa91" stroke-width="1.8" opacity=".7"/>' for i in range(16))}
+ </g>
+ <g transform="translate(288 0) scale(1 {squash:.4f}) translate(-288 0)">
+  <path d="M251 508 Q235 545 236 596 Q231 623 253 628 Q274 632 280 610 L285 548Z" fill="url(#fur)" stroke="#765448" stroke-width="3"/>
+  <path d="M291 548 L304 606 Q311 634 337 628 Q358 624 346 596 L326 507Z" fill="url(#fur)" stroke="#765448" stroke-width="3"/>
+  <path d="M239 605 Q222 620 230 641 Q238 653 268 650 Q288 648 283 628 Q278 611 259 611Z" fill="#f8eee8" stroke="#765448" stroke-width="3"/>
+  <path d="M306 628 Q299 648 323 652 Q356 656 364 640 Q368 621 344 611 L324 611Z" fill="#f8eee8" stroke="#765448" stroke-width="3"/>
+  <path d="M244 622 Q254 629 269 623 M316 624 Q330 632 347 622" fill="none" stroke="#d3b6a6" stroke-width="2"/>
+  <path d="M238 386 Q218 399 211 451 Q206 476 222 485 Q237 492 244 473 L260 419Z" fill="url(#fur)" stroke="#765448" stroke-width="3"/>
+  <path d="M335 386 Q357 400 365 451 Q370 476 354 485 Q339 492 332 473 L316 419Z" fill="url(#fur)" stroke="#765448" stroke-width="3"/>
+  <path d="M231 349 Q249 328 288 330 Q329 329 346 350 L354 464 Q344 495 288 495 Q233 495 222 464Z" fill="url(#shirt)" stroke="#171515" stroke-width="4"/>
+  <path d="M242 362 Q263 379 288 375 Q316 379 337 361" fill="none" stroke="#685b56" stroke-width="3" opacity=".55"/>
+  <path d="M246 413 Q259 430 262 466 M328 411 Q315 436 315 466" fill="none" stroke="#514744" stroke-width="2" opacity=".55"/>
+  <path d="M258 491 Q288 501 319 491 L324 554 Q288 568 251 554Z" fill="#302a29" stroke="#171515" stroke-width="4"/>
+  <path d="M288 500 L288 559 M274 506 Q288 514 301 506" fill="none" stroke="#62514b" stroke-width="2"/>
+ </g>
+ <g transform="translate(288 0)">
+  <path d="M-91 206 L-112 102 Q-117 66 -84 84 L-24 131Z" fill="url(#hair)" stroke="#51382f" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M91 206 L112 102 Q117 66 84 84 L24 131Z" fill="url(#hair)" stroke="#51382f" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M-93 158 L-105 100 Q-104 91 -94 99 L-57 139Z M93 158 L105 100 Q104 91 94 99 L57 139Z" fill="#eaaea9"/>
+  <path d="M-84 152 L-99 108 L-72 139 M84 152 L99 108 L72 139" fill="none" stroke="#f8d8d0" stroke-width="4"/>
+  <path d="M-104 204 Q-116 246 -84 278 Q-59 302 0 302 Q59 302 84 278 Q116 246 104 204 Q96 143 0 137 Q-96 143 -104 204Z" fill="url(#fur)" stroke="#6b4b3e" stroke-width="4"/>
+  <path d="M-88 257 Q-72 275 -58 263 Q-40 286 -20 272 Q0 294 20 272 Q43 287 60 263 Q78 278 91 253" fill="none" stroke="#fff5ed" stroke-width="12" stroke-linecap="round"/>
+  <path d="M-81 278 Q-53 294 -25 286 Q0 300 25 286 Q54 295 81 278" fill="none" stroke="#e8d0c3" stroke-width="4"/>
+  <path d="M-90 203 Q-103 170 -79 145 Q-62 126 -35 139 Q-11 114 7 138 Q32 117 50 143 Q79 125 93 161 Q109 191 88 224 Q70 198 55 191 Q35 215 14 190 Q-9 215 -28 190 Q-54 215 -69 194Z" fill="url(#hair)" stroke="#50372f" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M-86 183 Q-69 145 -42 147 Q-20 133 -5 156 Q12 132 32 151 Q56 136 78 169" fill="none" stroke="#c09378" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+  <path d="M-73 191 Q-62 166 -46 158 M-48 200 Q-33 168 -19 155 M-16 193 Q-6 164 5 151 M16 194 Q27 166 43 159 M46 190 Q60 169 73 172" fill="none" stroke="#d0a087" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M-82 205 Q-94 222 -84 240 M-64 212 Q-76 236 -65 252 M-41 209 Q-50 237 -37 252 M65 210 Q78 232 67 250 M84 205 Q96 226 85 242" fill="none" stroke="#5b3e34" stroke-width="3" stroke-linecap="round"/>
+  <path d="M-60 224 Q-58 204 -36 205 Q-12 205 -11 228 Q-14 248 -37 248 Q-57 246 -60 224Z" fill="#fff7f0" opacity=".92"/>
+  <path d="M11 228 Q12 205 36 205 Q58 204 60 224 Q57 246 37 248 Q14 248 11 228Z" fill="#fff7f0" opacity=".92"/>
+  <g transform="translate(0 0) scale(1 {eye_h})">
+   <ellipse cx="-36" cy="226" rx="15" ry="19" fill="url(#iris)"/>
+   <ellipse cx="36" cy="226" rx="15" ry="19" fill="url(#iris)"/>
+   <ellipse cx="-36" cy="231" rx="6" ry="11" fill="#211918"/>
+   <ellipse cx="36" cy="231" rx="6" ry="11" fill="#211918"/>
+   <circle cx="-42" cy="218" r="5" fill="#fffaf5"/><circle cx="30" cy="218" r="5" fill="#fffaf5"/>
+   <circle cx="-29" cy="231" r="2.5" fill="#f4d7bf"/><circle cx="43" cy="231" r="2.5" fill="#f4d7bf"/>
+  </g>
+  <path d="M-58 204 Q-37 193 -15 205 M15 205 Q37 193 58 204" fill="none" stroke="#4b332d" stroke-width="5" stroke-linecap="round"/>
+  <path d="M-13 258 Q0 247 13 258 Q9 269 0 269 Q-9 269 -13 258Z" fill="#765044"/>
+  <path d="M0 269 Q-2 278 -10 280 M0 269 Q2 278 10 280" fill="none" stroke="#8e6455" stroke-width="2"/>
+  <path d="M-28 276 Q-17 284 -7 278 M7 278 Q17 284 28 276" fill="none" stroke="#fff3eb" stroke-width="5" stroke-linecap="round"/>
+  <path d="M-98 222 Q-105 235 -95 249 M98 222 Q105 235 95 249" fill="none" stroke="#fff4ec" stroke-width="5" stroke-linecap="round"/>
+  {"".join(f'<path d="M{x} {y} q {dx} {dy} {dx2} {dy2}" fill="none" stroke="{color}" stroke-width="{width}" stroke-linecap="round" opacity=".78"/>' for x,y,dx,dy,dx2,dy2,color,width in [(-90,240,5,8,12,10,"#fff4eb",2),(-79,258,5,7,12,6,"#d8bbaa",2),(-62,275,7,4,13,3,"#fff4eb",2),(90,240,-5,8,-12,10,"#fff4eb",2),(79,258,-5,7,-12,6,"#d8bbaa",2),(62,275,-7,4,-13,3,"#fff4eb",2),(-25,292,5,4,10,3,"#fff8f1",2),(25,292,-5,4,-10,3,"#fff8f1",2)])}
+ </g>
+</g>
+</svg>"""
 
 
 def render(output, duration):
-    if not shutil.which('ffmpeg'):
-        raise RuntimeError('FFmpeg est requis.')
+    if not shutil.which("ffmpeg"):
+        raise RuntimeError("FFmpeg est requis pour encoder la vidéo.")
     output = Path(output)
     output.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix='fury-render-') as folder:
-        folder = Path(folder)
-        for index in range(round(duration * FPS)):
-            draw_frame(index / FPS).save(folder / f'frame_{index:06d}.jpg', quality=94)
-        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', str(FPS), '-i', str(folder / 'frame_%06d.jpg'), '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', str(output)], check=True)
+    with tempfile.TemporaryDirectory(prefix="fury-render-") as temp:
+        temp = Path(temp)
+        for frame in range(round(duration * FPS)):
+            svg = svg_frame(frame / FPS).encode("utf-8")
+            cairosvg.svg2png(bytestring=svg, write_to=str(temp / f"frame_{frame:06d}.png"),
+                            output_width=WIDTH * SCALE, output_height=HEIGHT * SCALE)
+        subprocess.run([
+            "ffmpeg", "-y", "-loglevel", "error", "-framerate", str(FPS),
+            "-i", str(temp / "frame_%06d.png"), "-vf", f"scale={WIDTH}:{HEIGHT}:flags=lanczos",
+            "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-pix_fmt", "yuv420p",
+            "-movflags", "+faststart", str(output)
+        ], check=True)
     return output
 
 
-if __name__ == '__main__':
-    parser = argparse.ArgumentParser(description='Rendu vidéo indépendant Fury')
-    parser.add_argument('--output', default='output/fury-test.mp4')
-    parser.add_argument('--duration', type=float, default=4.8)
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Rendu vectoriel detaille des animations Fury")
+    parser.add_argument("--output", default="output/fury-test.mp4")
+    parser.add_argument("--duration", type=float, default=4.8)
     args = parser.parse_args()
     if not 1 <= args.duration <= 15:
-        raise SystemExit('Durée autorisée : 1 à 15 secondes.')
-    print(f'Vidéo créée : {render(args.output, args.duration)}')
+        raise SystemExit("Duree autorisee : 1 a 15 secondes.")
+    print(f"Video creee : {render(args.output, args.duration)}")
