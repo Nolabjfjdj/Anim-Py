@@ -9,7 +9,9 @@ on:
         default: "4.8"
   push:
     paths:
-      - "fury/**"
+      - "fury/generate.py"
+      - "fury/animation.py"
+      - "fury/renderers/**"
       - ".github/workflows/fury-video.yml"
 
 permissions:
