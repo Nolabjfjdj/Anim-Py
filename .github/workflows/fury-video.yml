@@ -12,7 +12,6 @@ on:
       - "fury/generate.py"
       - "fury/animation.py"
       - "fury/renderers/**"
-      - ".github/workflows/fury-video.yml"
 
 permissions:
   contents: read
