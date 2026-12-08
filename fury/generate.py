@@ -7,7 +7,8 @@ from pathlib import Path
 
 import cairosvg
 
-WIDTH, HEIGHT, FPS, SCALE = 576, 720, 30, 2\nRENDER_ENGINE = "cairosvg-vector"
+WIDTH, HEIGHT, FPS, SCALE = 576, 720, 30, 2
+RENDER_ENGINE = "cairosvg-vector"
 
 
 def svg_frame(t):
@@ -45,9 +46,10 @@ def svg_frame(t):
   <path d="M239 605 Q222 620 230 641 Q238 653 268 650 Q288 648 283 628 Q278 611 259 611Z" fill="#f8eee8" stroke="#765448" stroke-width="3"/>
   <path d="M306 628 Q299 648 323 652 Q356 656 364 640 Q368 621 344 611 L324 611Z" fill="#f8eee8" stroke="#765448" stroke-width="3"/>
   <path d="M244 622 Q254 629 269 623 M316 624 Q330 632 347 622" fill="none" stroke="#d3b6a6" stroke-width="2"/>
+  <path d="M-25 273 C-33 292 -30 323 -23 348 Q0 365 23 348 C30 323 33 292 25 273Z" fill="url(#fur)" stroke="#765448" stroke-width="3"/>
   <path d="M238 386 Q218 399 211 451 Q206 476 222 485 Q237 492 244 473 L260 419Z" fill="url(#fur)" stroke="#765448" stroke-width="3"/>
   <path d="M335 386 Q357 400 365 451 Q370 476 354 485 Q339 492 332 473 L316 419Z" fill="url(#fur)" stroke="#765448" stroke-width="3"/>
-  <path d="M231 349 Q249 328 288 330 Q329 329 346 350 L354 464 Q344 495 288 495 Q233 495 222 464Z" fill="url(#shirt)" stroke="#171515" stroke-width="4"/>
+  <path d="M224 347 Q239 321 269 321 L307 321 Q337 321 352 347 L354 464 Q344 495 288 495 Q233 495 222 464Z" fill="url(#shirt)" stroke="#171515" stroke-width="4"/>
   <path d="M242 362 Q263 379 288 375 Q316 379 337 361" fill="none" stroke="#685b56" stroke-width="3" opacity=".55"/>
   <path d="M246 413 Q259 430 262 466 M328 411 Q315 436 315 466" fill="none" stroke="#514744" stroke-width="2" opacity=".55"/>
   <path d="M258 491 Q288 501 319 491 L324 554 Q288 568 251 554Z" fill="#302a29" stroke="#171515" stroke-width="4"/>
