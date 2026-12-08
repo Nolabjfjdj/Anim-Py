@@ -1,0 +1,69 @@
+name: Fury Rigby2D integration test
+
+on:
+  workflow_dispatch:
+    inputs:
+      layered_artwork:
+        description: Chemin vers un PSD en couches dans le dépôt (facultatif)
+        required: false
+        default: ""
+      render_animation:
+        description: Nom de l'animation à rendre si le projet est déjà riggé
+        required: false
+        default: "idle"
+
+permissions:
+  contents: read
+
+jobs:
+  verify-rigby2d:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Récupérer Anim-Py
+        uses: actions/checkout@v4
+      - name: Installer Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Installer FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+      - name: Récupérer Rigby2D
+        run: |
+          git clone --depth 1 https://github.com/jaisurya-dev-art/rigby2d.git /tmp/rigby2d
+          cd /tmp/rigby2d
+          npm install
+      - name: Vérifier le CLI Rigby2D
+        run: |
+          cd /tmp/rigby2d
+          node bin/rigby.js --help
+          node bin/rigby.js autorig --help
+          node bin/rigby.js render --help
+      - name: Auto-rigging si un PSD en couches est fourni
+        if: ${{ inputs.layered_artwork != '' }}
+        env:
+          ARTWORK: ${{ inputs.layered_artwork }}
+        run: |
+          test -f "$ARTWORK"
+          mkdir -p output/fury-rigby2d
+          cd /tmp/rigby2d
+          node bin/rigby.js autorig "$GITHUB_WORKSPACE/$ARTWORK" --out "$GITHUB_WORKSPACE/output/fury-rigby2d/character.rigby"
+      - name: Rendre le projet si le rig existe
+        if: ${{ inputs.layered_artwork != '' }}
+        env:
+          ANIMATION: ${{ inputs.render_animation }}
+        run: |
+          test -f output/fury-rigby2d/character.rigby
+          cd /tmp/rigby2d
+          node bin/rigby.js inspect "$GITHUB_WORKSPACE/output/fury-rigby2d/character.rigby"
+          node bin/rigby.js render "$GITHUB_WORKSPACE/output/fury-rigby2d/character.rigby" --animation "$ANIMATION" --out "$GITHUB_WORKSPACE/output/fury-rigby2d/preview.webm"
+      - name: Publier les résultats Rigby2D
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fury-rigby2d-test
+          path: output/fury-rigby2d/
+          if-no-files-found: ignore
+          retention-days: 7
