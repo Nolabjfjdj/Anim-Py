@@ -23,13 +23,15 @@ def make_layers(source: Path, output: Path):
     if image is None:
         raise SystemExit(f"Impossible de lire l'image source : {source}")
     height, width = image.shape[:2]
-    if (width, height) != (512, 640):
-        raise SystemExit(f"Dimensions de reference inattendues : {width}x{height}")
+    if width * 640 != height * 512:
+        raise SystemExit(f"Format de reference inattendu : {width}x{height}")
+    sx, sy = width / 512.0, height / 640.0
 
     gc_mask = np.zeros((height, width), np.uint8)
     bg_model = np.zeros((1, 65), np.float64)
     fg_model = np.zeros((1, 65), np.float64)
-    cv2.grabCut(image, gc_mask, (140, 65, 330, 490), bg_model, fg_model, 8, cv2.GC_INIT_WITH_RECT)
+    rect = (round(140*sx), round(65*sy), round(330*sx), round(490*sy))
+    cv2.grabCut(image, gc_mask, rect, bg_model, fg_model, 8, cv2.GC_INIT_WITH_RECT)
     foreground = np.where(
         (gc_mask == cv2.GC_FGD) | (gc_mask == cv2.GC_PR_FGD), 255, 0
     ).astype(np.uint8)
@@ -41,7 +43,8 @@ def make_layers(source: Path, output: Path):
 
     for name, points in PARTS:
         region = Image.new("L", (width, height), 0)
-        ImageDraw.Draw(region).polygon(points, fill=255)
+        scaled_points = [(round(x*sx), round(y*sy)) for x, y in points]
+        ImageDraw.Draw(region).polygon(scaled_points, fill=255)
         region_mask = cv2.GaussianBlur(np.asarray(region), (3, 3), 0.45)
         alpha = (
             foreground.astype(np.float32) / 255.0
