@@ -1,36 +1,32 @@
-# Fury - character animation
+# Fury - articulated 2D character animation
 
-Ce projet est reserve a l'animation du personnage Fury. Le montage final est realise separement par l'utilisateur.
+Ce dossier contient un moteur de dessin vectoriel et d'animation articulee autonome. Le montage final reste realise par l'utilisateur.
 
-## Principe
+## Moteur actuel
 
-La premiere methode separait l'image aplatie en huit morceaux avec des polygones. Le resultat creait des raccords visibles, des morceaux manquants et un effet de marionnette rigide. Cette methode n'est plus utilisee pour le rendu.
+`draw_rig.py` dessine le personnage image par image en SVG, puis rasterise les images avec CairoSVG et assemble un WebM transparent avec FFmpeg.
 
-Le moteur actuel conserve le personnage comme une seule illustration RGBA. Il extrait le sujet du fond avec OpenCV GrabCut, puis applique une deformation souple de l'image complete : leger rebond vertical, compression/extension douce et mouvement local progressif de la queue. Cela evite les coutures entre morceaux.
+Le personnage n'est plus une image aplatie de reference deformee. Il est reconstruit en elements dessines distincts : queue, jambes, short, bras, torse, oreilles, cheveux, visage et details de fourrure. Les groupes possedent des pivots et des angles animes independamment.
 
-Cette approche est une animation de deformation 2D de l'illustration originale. Elle ne redessine pas les parties cachees et ne remplace pas une animation image par image dessinee a la main ou generee par un modele video.
+Le cycle comprend plusieurs poses : anticipation, compression, extension et reception. Les articulations et la queue suivent des courbes temporelles interpolees. Le moteur produit actuellement une animation de 4 secondes a 30 images/seconde.
 
-## Workflow isole
-
-Le workflow `.github/workflows/fury-rigby2d.yml` se declenche uniquement quand `fury/rigby2d/**` ou son propre fichier workflow change, ou manuellement.
-
-Il installe Python, OpenCV et FFmpeg, genere :
-- `fury-animation.webm` : animation de 18,37 secondes avec transparence ;
-- `character-cutout.png` : verification du detourage de la reference.
-
-Le WebM est publie comme artefact GitHub Actions pendant 7 jours. Aucun autre workflow du depot n'est necessaire pour produire l'animation.
-
-## Lancer localement
+## Lancer
 
 Prerequis : Python 3.11+, FFmpeg.
 
 ```bash
-python -m pip install numpy pillow opencv-python-headless
-python fury/rigby2d/animate_layers.py
+python -m pip install cairosvg
+python fury/rigby2d/draw_rig.py
 ```
 
-Le rendu est ecrit dans `output/fury-rigby2d/`.
+Le rendu est ecrit dans `output/fury-rigby2d/fury-animation.webm`.
 
-## Limites actuelles
+## Workflow isole
 
-Le mouvement de la queue et le rebond sont des deformations souples de l'illustration, pas des articulations independantes. Le detourage automatique peut encore demander une correction manuelle si le fond et le personnage ont des couleurs proches. La video de reference sert de guide de rythme ; le design reste celui de l'image source.
+`.github/workflows/fury-rigby2d.yml` se declenche uniquement lors de modifications de `fury/rigby2d/**`, de son propre fichier workflow, ou manuellement. Il ne declenche aucun autre workflow du depot par ses chemins.
+
+L'artefact `fury-character-animation` contient le WebM transparent et est conserve 7 jours.
+
+## Limites a connaitre
+
+Le moteur est un premier rig vectoriel dessine a la main dans le code. Il ne reutilise pas les pixels de l'image de reference et ne pretend donc pas encore reproduire parfaitement ses details. Les poses sont articulees, mais les transitions, les chevauchements, les formes des membres et le style doivent encore etre ajustes apres inspection du rendu.
