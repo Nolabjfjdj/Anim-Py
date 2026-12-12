@@ -1,4 +1,4 @@
-name: Fury Rigby2D layered character test
+name: Fury character animation
 
 on:
   push:
@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 jobs:
-  prepare-and-rig:
+  render-character:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -23,63 +23,25 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Install image preparation dependencies
+      - name: Install animation dependencies
         run: |
           python -m pip install --upgrade pip
           python -m pip install numpy pillow opencv-python-headless
-
-      - name: Split the reference into same-canvas layers
-        run: |
-          python fury/rigby2d/prepare_layers.py
-          test -s output/fury-rigby2d/layers/assembled-preview.png
-          test "$(find output/fury-rigby2d/layers -name '*.png' | wc -l)" -ge 9
-
-      - name: Install ImageMagick
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y imagemagick
-          
-      - name: Assemble layered PSD
-        run: |
-          cd output/fury-rigby2d/layers
-          magick 01_tail.png 02_left_leg.png 03_right_leg.png 04_shorts.png 05_left_arm.png 06_right_arm.png 07_torso.png 08_head.png ../fury-character.psd
-          test -s ../fury-character.psd
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: "20"
-
-      - name: Clone and install Rigby2D CLI
-        run: |
-          git clone --depth 1 https://github.com/jaisurya-dev-art/rigby2d.git /tmp/rigby2d
-          cd /tmp/rigby2d
-          npm install
-          npx rigby --help
-
-      - name: Auto-rig the layered character
-        run: |
-          cd /tmp/rigby2d
-          npx rigby autorig "$GITHUB_WORKSPACE/output/fury-rigby2d/fury-character.psd" --out "$GITHUB_WORKSPACE/output/fury-rigby2d/fury-character.rigby"
-
-      - name: Validate generated rig
-        run: |
-          cd /tmp/rigby2d
-          npx rigby validate "$GITHUB_WORKSPACE/output/fury-rigby2d/fury-character.rigby"
-          npx rigby inspect "$GITHUB_WORKSPACE/output/fury-rigby2d/fury-character.rigby"
-
-      - name: Render transparent idle animation
-        run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg
+
+      - name: Render transparent character animation
+        run: |
           python fury/rigby2d/animate_layers.py
           test -s output/fury-rigby2d/fury-animation.webm
+          test -s output/fury-rigby2d/character-cutout.png
 
-      - name: Upload layered artwork and Rigby2D project
-        if: always()
+      - name: Upload animation
         uses: actions/upload-artifact@v4
         with:
-          name: fury-rigby2d-layered-character
-          path: output/fury-rigby2d/
-          if-no-files-found: warn
+          name: fury-character-animation
+          path: |
+            output/fury-rigby2d/fury-animation.webm
+            output/fury-rigby2d/character-cutout.png
+          if-no-files-found: error
           retention-days: 7
