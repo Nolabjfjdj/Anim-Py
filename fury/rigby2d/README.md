@@ -1,61 +1,36 @@
-# Fury - integration Rigby2D
+# Fury - character animation
 
-Cette integration est independante du moteur SVG existant. Son workflow ne declenche aucun autre workflow du depot.
+Ce projet est reserve a l'animation du personnage Fury. Le montage final est realise separement par l'utilisateur.
 
-## Reference et preparation des calques
+## Principe
 
-La reference fournie est conservee dans `source/reference.webp`. Le script `prepare_layers.py` utilise OpenCV GrabCut et des zones de decoupe guidees pour produire huit PNG transparents de meme taille : queue, deux jambes, short, deux bras, torse et tete.
+La premiere methode separait l'image aplatie en huit morceaux avec des polygones. Le resultat creait des raccords visibles, des morceaux manquants et un effet de marionnette rigide. Cette methode n'est plus utilisee pour le rendu.
 
-Les PNG sont gardes sur le canevas complet afin de conserver leur position relative lors de l'import. Le script produit aussi `assembled-preview.png` pour controler le remontage.
+Le moteur actuel conserve le personnage comme une seule illustration RGBA. Il extrait le sujet du fond avec OpenCV GrabCut, puis applique une deformation souple de l'image complete : leger rebond vertical, compression/extension douce et mouvement local progressif de la queue. Cela evite les coutures entre morceaux.
 
-Important : ce decoupage est une premiere preparation semi-automatique, pas une reconstruction magique des pixels caches. Les parties masquees par le torse ou les vetements ne sont pas inventees. Les articulations doivent donc rester modestes avant retouche des calques et ajout de recouvrements propres.
-
-## Rigby2D
-
-Rigby2D est un editeur d'animation 2D a squelette open source sous licence MIT ou Apache-2.0.
-
-- https://rigby2d.com/docs/
-- https://rigby2d.com/docs/cli.html
-- https://rigby2d.com/docs/importing-art.html
-- https://rigby2d.com/docs/autorig.html
-- https://github.com/jaisurya-dev-art/rigby2d
-
-AutoRig transforme une illustration en couches en squelette, meshes, poids et IK. Il ne decoupe pas une illustration aplatie tout seul : c'est pourquoi les calques sont prepares avant son execution.
+Cette approche est une animation de deformation 2D de l'illustration originale. Elle ne redessine pas les parties cachees et ne remplace pas une animation image par image dessinee a la main ou generee par un modele video.
 
 ## Workflow isole
 
-`.github/workflows/fury-rigby2d.yml` se declenche uniquement lors d'un changement dans `fury/rigby2d/**`, lors d'un changement de son propre fichier, ou manuellement.
+Le workflow `.github/workflows/fury-rigby2d.yml` se declenche uniquement quand `fury/rigby2d/**` ou son propre fichier workflow change, ou manuellement.
 
-Il :
-1. separe la reference en PNG transparents de meme canevas ;
-2. assemble les couches en PSD ;
-3. installe le CLI Rigby2D ;
-4. lance AutoRig ;
-5. valide et inspecte le projet `.rigby` ;
-6. cree une animation de test `bounce-test` de 0,8 seconde sur le bassin ;
-7. valide l'animation et tente un rendu WebM transparent avec Chromium ;
-8. publie les calques, le PSD, le projet et le rendu eventuel comme artefact GitHub Actions pendant 7 jours.
+Il installe Python, OpenCV et FFmpeg, genere :
+- `fury-animation.webm` : animation de 18,37 secondes avec transparence ;
+- `character-cutout.png` : verification du detourage de la reference.
 
-Le mouvement `bounce-test` est uniquement un test technique provisoire. Il ne reproduit pas encore exactement le rythme de la video TikTok, qui devra etre fournie pour mesurer les temps de rebond image par image. Le rendu peut aussi echouer si Chromium ne parvient pas a initialiser WebGL sur le runner GitHub.
+Le WebM est publie comme artefact GitHub Actions pendant 7 jours. Aucun autre workflow du depot n'est necessaire pour produire l'animation.
 
 ## Lancer localement
 
-Prerequis : Python 3.11+, OpenCV, Pillow, NumPy, ImageMagick, Node.js 20+.
+Prerequis : Python 3.11+, FFmpeg.
 
 ```bash
 python -m pip install numpy pillow opencv-python-headless
-python fury/rigby2d/prepare_layers.py
+python fury/rigby2d/animate_layers.py
 ```
 
-Le workflow GitHub assemble ensuite le PSD et lance Rigby2D CLI. Pour installer le CLI localement :
+Le rendu est ecrit dans `output/fury-rigby2d/`.
 
-```bash
-git clone https://github.com/jaisurya-dev-art/rigby2d.git
-cd rigby2d
-npm install
-npx rigby --help
-```
+## Limites actuelles
 
-## Etat
-
-Le decoupage des calques, l'AutoRig et la validation sont automatises. Le mouvement de rebond est un premier essai, pas une animation finale. La qualite du rig, les articulations et le rendu doivent etre controles avant de remplacer le moteur SVG existant.
+Le mouvement de la queue et le rebond sont des deformations souples de l'illustration, pas des articulations independantes. Le detourage automatique peut encore demander une correction manuelle si le fond et le personnage ont des couleurs proches. La video de reference sert de guide de rythme ; le design reste celui de l'image source.
