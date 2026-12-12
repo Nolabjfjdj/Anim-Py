@@ -26,15 +26,14 @@ jobs:
       - name: Install animation dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install numpy pillow opencv-python-headless
+          python -m pip install cairosvg
           sudo apt-get update
           sudo apt-get install -y ffmpeg
 
       - name: Render transparent character animation
         run: |
-          python fury/rigby2d/animate_layers.py
+          python fury/rigby2d/draw_rig.py
           test -s output/fury-rigby2d/fury-animation.webm
-          test -s output/fury-rigby2d/character-cutout.png
 
       - name: Upload animation
         uses: actions/upload-artifact@v4
@@ -42,6 +41,5 @@ jobs:
           name: fury-character-animation
           path: |
             output/fury-rigby2d/fury-animation.webm
-            output/fury-rigby2d/character-cutout.png
           if-no-files-found: error
           retention-days: 7
