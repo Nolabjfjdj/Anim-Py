@@ -2,91 +2,111 @@ import math
 import subprocess
 from pathlib import Path
 
+import cv2
+import numpy as np
 from PIL import Image
 
 
-ROOT = Path(__file__).resolve().parents[2]
-LAYERS = Path("output/fury-rigby2d/layers")
-OUT = Path("output/fury-rigby2d/animation")
+SOURCE = Path("fury/rigby2d/source/reference.webp")
+OUT = Path("output/fury-rigby2d")
 WIDTH, HEIGHT = 512, 640
 FPS = 30
-FRAME_COUNT = 550
-PERIOD = 0.6
+DURATION = 18.368
+FRAME_COUNT = round(FPS * DURATION)
 
 
-def shifted(layer, dy):
-    return layer.transform(
-        (WIDTH, HEIGHT),
-        Image.Transform.AFFINE,
-        (1, 0, 0, 0, 1, -dy),
-        resample=Image.Resampling.BICUBIC,
+def extract_character(path):
+    image = cv2.imread(str(path), cv2.IMREAD_COLOR)
+    if image is None:
+        raise SystemExit(f"Impossible de lire la reference : {path}")
+    height, width = image.shape[:2]
+    if (width, height) != (WIDTH, HEIGHT):
+        image = cv2.resize(image, (WIDTH, HEIGHT), interpolation=cv2.INTER_CUBIC)
+    mask = np.zeros((HEIGHT, WIDTH), np.uint8)
+    bg_model = np.zeros((1, 65), np.float64)
+    fg_model = np.zeros((1, 65), np.float64)
+    cv2.grabCut(
+        image,
+        mask,
+        (125, 45, 365, 525),
+        bg_model,
+        fg_model,
+        12,
+        cv2.GC_INIT_WITH_RECT,
     )
+    alpha = np.where(
+        (mask == cv2.GC_FGD) | (mask == cv2.GC_PR_FGD), 255, 0
+    ).astype(np.uint8)
+    alpha = cv2.medianBlur(alpha, 3)
+    alpha = cv2.GaussianBlur(alpha, (3, 3), 0.45)
+    rgba = cv2.cvtColor(image, cv2.COLOR_BGR2RGBA)
+    rgba[:, :, 3] = alpha
+    return rgba
 
 
-def rotated(layer, angle, pivot):
-    px, py = pivot
-    radians = math.radians(-angle)
-    c, s = math.cos(radians), math.sin(radians)
-    a = c
-    b = -s
-    d = s
-    e = c
-    xoff = px - a * px - b * py
-    yoff = py - d * px - e * py
-    return layer.transform(
-        (WIDTH, HEIGHT),
-        Image.Transform.AFFINE,
-        (a, b, xoff, d, e, yoff),
-        resample=Image.Resampling.BICUBIC,
+def animate_frame(source, frame):
+    t = frame / FPS
+    phase = 2.0 * math.pi * t / 0.72
+
+    bob = 2.2 * math.sin(phase)
+    squash = 0.009 * (0.5 + 0.5 * math.cos(phase))
+    body_sway = 0.7 * math.sin(phase + 0.35)
+    tail_angle = math.radians(5.5 * math.sin(2.0 * math.pi * t / 1.65 + 0.2))
+
+    yy, xx = np.mgrid[0:HEIGHT, 0:WIDTH].astype(np.float32)
+
+    hip_x, hip_y = 258.0, 405.0
+    map_y = hip_y + (yy - hip_y) / (1.0 - squash) - bob
+    map_x = xx - body_sway
+
+    tail_x, tail_y = 338.0, 407.0
+    dx = xx - tail_x
+    dy = yy - tail_y
+    distance = ((xx - 402.0) / 88.0) ** 2 + ((yy - 414.0) / 82.0) ** 2
+    weight = np.exp(-0.5 * distance).astype(np.float32)
+    c = math.cos(tail_angle)
+    s = math.sin(tail_angle)
+    rotated_x = dx * c + dy * s
+    rotated_y = -dx * s + dy * c
+    map_x += weight * (rotated_x - dx)
+    map_y += weight * (rotated_y - dy)
+
+    map_x = np.clip(map_x, 0, WIDTH - 1).astype(np.float32)
+    map_y = np.clip(map_y, 0, HEIGHT - 1).astype(np.float32)
+    warped = cv2.remap(
+        source,
+        map_x,
+        map_y,
+        interpolation=cv2.INTER_CUBIC,
+        borderMode=cv2.BORDER_CONSTANT,
+        borderValue=(0, 0, 0, 0),
     )
+    return Image.fromarray(warped, "RGBA")
 
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    names = [
-        "01_tail", "02_left_leg", "03_right_leg", "04_shorts",
-        "05_left_arm", "06_right_arm", "07_torso", "08_head",
-    ]
-    layers = {
-        name: Image.open(LAYERS / f"{name}.png").convert("RGBA")
-        for name in names
-    }
+    source = extract_character(SOURCE)
+    Image.fromarray(source, "RGBA").save(OUT / "character-cutout.png")
+    frame_dir = OUT / "frames"
+    frame_dir.mkdir(parents=True, exist_ok=True)
+
     for frame in range(FRAME_COUNT):
-        t = frame / FPS
-        phase = 2 * math.pi * t / PERIOD
-        bob = 4.5 * math.sin(phase)
-        settle = 0.8 * math.sin(2 * phase + 0.3)
-        tail_angle = 6.0 * math.sin(2 * math.pi * t / 1.2 + 0.25)
+        animate_frame(source, frame).save(
+            frame_dir / f"frame-{frame:04d}.png", optimize=True
+        )
 
-        canvas = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
-        order = [
-            ("01_tail", 0, tail_angle, (331, 405)),
-            ("02_left_leg", bob * 0.55, 0, None),
-            ("03_right_leg", bob * 0.55, 0, None),
-            ("04_shorts", bob * 0.7, 0, None),
-            ("05_left_arm", bob * 0.8 + settle, 1.2 * math.sin(phase), (218, 340)),
-            ("06_right_arm", bob * 0.8 - settle, -1.2 * math.sin(phase), (345, 340)),
-            ("07_torso", bob, 0, None),
-            ("08_head", bob + 1.2 * math.sin(phase + 0.2), 0.7 * math.sin(phase), (258, 220)),
-        ]
-        for name, dy, angle, pivot in order:
-            layer = layers[name]
-            if angle and pivot:
-                layer = rotated(layer, angle, pivot)
-            if dy:
-                layer = shifted(layer, dy)
-            canvas = Image.alpha_composite(canvas, layer)
-        canvas.save(OUT / f"frame-{frame:04d}.png", optimize=True)
-
-    target = Path("output/fury-rigby2d/fury-animation.webm")
-    command = [
-        "ffmpeg", "-y", "-framerate", str(FPS),
-        "-i", str(OUT / "frame-%04d.png"),
-        "-c:v", "libvpx-vp9", "-pix_fmt", "yuva420p",
-        "-auto-alt-ref", "0", "-b:v", "0", "-crf", "28",
-        str(target),
-    ]
-    subprocess.run(command, check=True)
+    target = OUT / "fury-animation.webm"
+    subprocess.run(
+        [
+            "ffmpeg", "-y", "-framerate", str(FPS),
+            "-i", str(frame_dir / "frame-%04d.png"),
+            "-c:v", "libvpx-vp9", "-pix_fmt", "yuva420p",
+            "-auto-alt-ref", "0", "-b:v", "0", "-crf", "24",
+            str(target),
+        ],
+        check=True,
+    )
 
 
 if __name__ == "__main__":
