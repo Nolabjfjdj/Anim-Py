@@ -38,6 +38,52 @@ def pose(t):
     return [0.0] * 5
 
 
+
+def fur_detail_layer(t):
+    parts = []
+    for i in range(150):
+        x = 168 + ((i * 47) % 184)
+        y = 144 + ((i * 29) % 91)
+        if (x - 258) ** 2 / 8500 + (y - 192) ** 2 / 3000 < 1:
+            length = 3 + (i % 5) * 1.4
+            drift = math.sin(i * 2.17 + t * 1.4) * 1.8
+            color = "#fff8ee" if i % 3 else "#c99f84"
+            opacity = 0.18 + (i % 4) * 0.055
+            parts.append(f'<path d="M{x:.1f} {y:.1f} q{drift:.1f} {-length*.35:.1f} {drift+1:.2f} {-length:.1f}" fill="none" stroke="{color}" stroke-width="{0.7 + (i%3)*.25:.2f}" opacity="{opacity:.2f}" stroke-linecap="round"/>')
+    for i in range(100):
+        x = 165 + ((i * 31) % 190)
+        y = 83 + ((i * 17) % 83)
+        length = 5 + (i % 6) * 1.8
+        bend = math.sin(i * 1.73 + t * 1.1) * 3
+        color = "#d9a583" if i % 2 else "#3f2924"
+        parts.append(f'<path d="M{x} {y} q{bend:.1f} {-length*.45:.1f} {bend+2:.1f} {-length:.1f}" fill="none" stroke="{color}" stroke-width="{0.8 + (i%3)*.35:.2f}" opacity=".32" stroke-linecap="round"/>')
+    for i in range(72):
+        x = 177 + ((i * 23) % 165)
+        y = 270 + ((i * 19) % 110)
+        length = 5 + (i % 5) * 2
+        parts.append(f'<path d="M{x} {y} q{-2 + (i%5)} {-length*.4:.1f} {-3 + (i%7)} {-length:.1f}" fill="none" stroke="#a98a7d" stroke-width="1" opacity=".19" stroke-linecap="round"/>')
+    parts.append("""
+    <g opacity=".95">
+      <ellipse cx="216" cy="181" rx="4.3" ry="7.5" fill="#6f4939"/>
+      <ellipse cx="300" cy="180" rx="4.3" ry="7.5" fill="#6f4939"/>
+      <ellipse cx="216" cy="181" rx="2.1" ry="5.1" fill="#171113"/>
+      <ellipse cx="300" cy="180" rx="2.1" ry="5.1" fill="#171113"/>
+      <circle cx="211" cy="174" r="3.1" fill="#fffdf8"/>
+      <circle cx="295" cy="173" r="3.1" fill="#fffdf8"/>
+      <circle cx="220" cy="187" r="1.25" fill="#fff5e8"/>
+      <circle cx="304" cy="186" r="1.25" fill="#fff5e8"/>
+      <path d="M184 216 q9 5 17 0 M319 216 q-9 5 -17 0" fill="none" stroke="#d79e91" stroke-width="2" opacity=".55"/>
+      <path d="M190 230 q-8 9 -14 5 M201 239 q-6 10 -12 7 M327 228 q8 9 14 5 M316 239 q6 10 12 7" fill="none" stroke="#c89d83" stroke-width="2" opacity=".8"/>
+    </g>
+    <g fill="none" stroke-linecap="round">
+      <path d="M170 152 q-9 12 -5 25 M178 160 q-8 13 -4 23 M344 151 q9 12 5 25 M336 160 q8 13 4 23" stroke="#d6a181" stroke-width="2.2" opacity=".8"/>
+      <path d="M224 88 q-13 18 -9 36 M247 76 q-7 22 2 44 M290 83 q-12 20 -7 39 M320 103 q-13 13 -10 28" stroke="#e0b08d" stroke-width="2.4" opacity=".72"/>
+      <path d="M184 278 q-13 18 -12 33 M193 288 q-10 18 -8 30 M356 280 q13 18 12 33 M346 290 q10 18 8 30" stroke="#d7b8a4" stroke-width="1.8" opacity=".4"/>
+    </g>
+    """)
+    return '<g id="painted-fur-details">' + ''.join(parts) + '</g>'
+
+
 def svg_frame(t):
     head, left_arm, right_arm, left_leg, right_leg = pose(t)
     phase = 2 * math.pi * (t % 0.8) / 0.8
@@ -45,7 +91,7 @@ def svg_frame(t):
     tail = 9 * math.sin(2 * math.pi * t / 1.25)
     ear = 2.5 * math.sin(2 * math.pi * t / 0.8 + 0.5)
     blink = 1 if (t % 3.1) > 3.04 else 0
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}" height="{HEIGHT}" viewBox="0 0 512 640">
+    svg = f"""<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}" height="{HEIGHT}" viewBox="0 0 512 640">
 <defs>
  <linearGradient id="fur" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#9b654c"/><stop offset=".48" stop-color="#704535"/><stop offset="1" stop-color="#452c27"/></linearGradient>
  <linearGradient id="cream" x1="0" y1="0" x2=".2" y2="1"><stop stop-color="#fff1df"/><stop offset="1" stop-color="#e9c9ae"/></linearGradient>
@@ -136,6 +182,7 @@ def svg_frame(t):
 <!-- subtle neck fluff -->
 <path d="M221 236 Q237 245 253 238 Q274 246 291 237 L305 253 Q285 266 258 259 Q236 265 217 252Z" fill="url(#cream)" stroke="#49312b" stroke-width="2"/>
 </svg>"""
+    return svg.replace("</svg>", fur_detail_layer(t) + "</svg>")
 
 
 def main():
