@@ -39,7 +39,7 @@ def pose(t):
 
 
 
-def fur_detail_layer(t):
+def head_detail_layer(t):
     parts = []
     for i in range(150):
         x = 168 + ((i * 47) % 184)
@@ -57,11 +57,6 @@ def fur_detail_layer(t):
         bend = math.sin(i * 1.73 + t * 1.1) * 3
         color = "#d9a583" if i % 2 else "#3f2924"
         parts.append(f'<path d="M{x} {y} q{bend:.1f} {-length*.45:.1f} {bend+2:.1f} {-length:.1f}" fill="none" stroke="{color}" stroke-width="{0.8 + (i%3)*.35:.2f}" opacity=".32" stroke-linecap="round"/>')
-    for i in range(72):
-        x = 177 + ((i * 23) % 165)
-        y = 270 + ((i * 19) % 110)
-        length = 5 + (i % 5) * 2
-        parts.append(f'<path d="M{x} {y} q{-2 + (i%5)} {-length*.4:.1f} {-3 + (i%7)} {-length:.1f}" fill="none" stroke="#a98a7d" stroke-width="1" opacity=".19" stroke-linecap="round"/>')
     parts.append("""
     <g opacity=".95">
       <ellipse cx="216" cy="181" rx="4.3" ry="7.5" fill="#6f4939"/>
@@ -82,6 +77,17 @@ def fur_detail_layer(t):
     </g>
     """)
     return '<g id="painted-fur-details">' + ''.join(parts) + '</g>'
+
+
+
+def body_detail_layer(t):
+    parts = []
+    for i in range(72):
+        x = 177 + ((i * 23) % 165)
+        y = 270 + ((i * 19) % 110)
+        length = 5 + (i % 5) * 2
+        parts.append(f'<path d="M{x} {y} q{-2 + (i%5)} {-length*.4:.1f} {-3 + (i%7)} {-length:.1f}" fill="none" stroke="#a98a7d" stroke-width="1" opacity=".19" stroke-linecap="round"/>')
+    return '<g id="painted-body-details">' + ''.join(parts) + '</g>'
 
 
 def svg_frame(t):
@@ -139,6 +145,7 @@ def svg_frame(t):
  <path d="M217 249 Q248 241 272 250 M294 250 Q326 244 343 264" fill="none" stroke="#77605a" stroke-width="2" opacity=".65"/>
  <path d="M218 370 Q260 387 316 378" fill="none" stroke="#171313" stroke-width="3" opacity=".7"/>
  <path d="M247 248 Q260 256 277 250" fill="none" stroke="#b98f7b" stroke-width="2"/>
+    {body_detail_layer(t)}
 </g>
 <!-- head and ears -->
 <g transform="translate(258 183) rotate({head:.2f}) translate(-258 -183)">
@@ -178,11 +185,12 @@ def svg_frame(t):
  <path d="M211 197 Q224 191 235 198 M282 197 Q294 190 307 197" fill="none" stroke="#d3a991" stroke-width="2"/>
  <!-- hair strands -->
  <path d="M203 91 Q215 117 210 143 M238 79 Q246 111 239 138 M278 81 Q275 112 285 139 M321 101 Q305 121 311 143" fill="none" stroke="#d3a080" stroke-width="2" opacity=".85"/>
+    {head_detail_layer(t)}
 </g>
 <!-- subtle neck fluff -->
 <path d="M221 236 Q237 245 253 238 Q274 246 291 237 L305 253 Q285 266 258 259 Q236 265 217 252Z" fill="url(#cream)" stroke="#49312b" stroke-width="2"/>
 </svg>"""
-    return svg.replace("</svg>", fur_detail_layer(t) + "</svg>")
+    return svg
 
 
 def main():
