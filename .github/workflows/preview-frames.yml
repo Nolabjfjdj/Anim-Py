@@ -1,0 +1,58 @@
+name: Preview key frames
+
+on:
+  workflow_dispatch:
+    inputs:
+      scenes:
+        description: "Scenes a apercevoir (all ou liste, ex: 0,3,5)"
+        required: false
+        default: "all"
+  push:
+    paths:
+      - "claude-engine/v/story.js"
+      - "claude-engine/v/style.js"
+      - "scripts/build_movie.py"
+      - "scripts/preview_frames.py"
+      - ".github/workflows/preview-frames.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: animpy-preview-frames-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    name: Render preview PNGs
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          python -m playwright install --with-deps chromium
+
+      - name: Build movie HTML
+        run: python scripts/build_movie.py
+
+      - name: Render key frames
+        run: python scripts/preview_frames.py --scenes "${{ github.event.inputs.scenes || 'all' }}" --output output/preview
+
+      - name: Upload preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: preview-frames
+          path: output/preview
+          if-no-files-found: error
+          retention-days: 3
