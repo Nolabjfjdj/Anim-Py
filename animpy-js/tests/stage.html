@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8"><title>AnimPy stage</title>
+<body style="margin:0;background:#222"><canvas id="c" width="1920" height="1080"></canvas>
+<script src="../dist/animpy.js"></script>
+<script>
+window.errors=[]; window.addEventListener('error',e=>window.errors.push(String(e.message)));
+const cv=document.getElementById('c'), cx=cv.getContext('2d');
+window.mk=function(ids,xs){ const w=AnimPy.createWorld(); window.W=w; ids.forEach((id,i)=>w.add(AnimPy.character({id,x:xs[i],y:900,scale:1.5})));
+  w.background=(c)=>{c.fillStyle='#dfeaf5';c.fillRect(0,0,1920,1080);c.fillStyle='#cdbfb5';c.fillRect(0,880,1920,200);};return w;};
+window.frame=function(t){ W.draw(cx,t); };
+</script>

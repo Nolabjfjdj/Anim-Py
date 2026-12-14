@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AnimPy.js — démo</title>
+<style>
+:root{--bg:#14161c;--panel:#1d2029;--line:#2c3140;--tx:#e8ebf2;--mu:#98a0b3;--ac:#ff6f91;--ac2:#6aa6ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.4 system-ui,Segoe UI,Roboto,sans-serif}
+header{padding:10px 16px;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+header h1{font-size:17px;margin:0}header span{color:var(--mu);font-size:12px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:12px;padding:12px;max-width:1500px;margin:auto}
+@media(max-width:980px){main{grid-template-columns:1fr}}
+.stage{background:#000;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+canvas{display:block;width:100%;height:auto}
+.bar{display:flex;gap:8px;align-items:center;padding:8px;background:var(--panel);border-top:1px solid var(--line);flex-wrap:wrap}
+button,select,input,textarea{font:inherit;color:var(--tx);background:#262b38;border:1px solid var(--line);border-radius:7px;padding:6px 10px}
+button{cursor:pointer}button:hover{border-color:var(--ac2)}button.primary{background:var(--ac);border-color:var(--ac);color:#220}
+input[type=range]{padding:0;accent-color:var(--ac)}
+.side{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:10px;max-height:calc(100vh - 80px);overflow:auto}
+.tabs{display:flex;flex-wrap:wrap;gap:4px}.tabs button{padding:4px 8px;font-size:12px}.tabs button.on{background:var(--ac2);border-color:var(--ac2);color:#001}
+label{display:grid;grid-template-columns:90px 1fr 44px;gap:6px;align-items:center;color:var(--mu);font-size:12px}
+.row{display:flex;gap:6px;flex-wrap:wrap}.desc{color:var(--mu);font-size:12px;min-height:34px}
+#info{font:12px ui-monospace,Consolas,monospace;color:var(--mu);white-space:pre;min-height:84px}
+#vis{display:flex;gap:2px;flex-wrap:wrap;font:11px ui-monospace,monospace}#vis b{padding:2px 5px;border-radius:4px;background:#262b38;color:var(--mu)}#vis b.on{background:var(--ac);color:#220}
+textarea{width:100%;min-height:54px}
+</style></head><body>
+<header><h1>AnimPy.js — démo de la bibliothèque d'animations 2D</h1><span>Tout est déterministe : le temps affiché pilote le dessin (aucun timer dans la bibliothèque).</span></header>
+<main>
+<div>
+  <div class="stage"><canvas id="c" width="1920" height="1080"></canvas>
+    <div class="bar">
+      <button id="bPlay" class="primary">▶ Lire</button><button id="bPause">⏸ Pause</button><button id="bReset">↺ Reset</button>
+      <button id="bPrev">◀ image</button><button id="bNext">image ▶</button>
+      <select id="fps"><option>24</option><option selected>30</option><option>60</option></select><span style="color:var(--mu)">FPS</span>
+      <select id="spd"><option value="0.25">×0.25</option><option value="0.5">×0.5</option><option value="1" selected>×1</option><option value="2">×2</option></select>
+      <input id="scrub" type="range" min="0" max="1000" value="0" style="flex:1;min-width:160px"><span id="tt" style="min-width:90px;text-align:right;color:var(--mu)">0.00 s</span>
+    </div></div>
+  <div id="vis" style="margin-top:8px"></div>
+</div>
+<aside class="side">
+  <div class="tabs" id="tabs"></div>
+  <div><select id="sel" style="width:100%"></select></div>
+  <div class="desc" id="desc"></div>
+  <div id="extra"></div>
+  <label>Durée<input id="dur" type="range" min="0.4" max="12" step="0.1" value="2.5"><span id="durV"></span></label>
+  <label>Intensité<input id="int" type="range" min="0" max="1.5" step="0.05" value="1"><span id="intV"></span></label>
+  <label>Vitesse<input id="spdc" type="range" min="0.3" max="2.5" step="0.05" value="1"><span id="spdV"></span></label>
+  <div id="info"></div>
+</aside>
+</main>
+<script src="../dist/animpy.js"></script>
+<script>
+(function(){
+'use strict';
+var A=window.AnimPy, cv=document.getElementById('c'), cx=cv.getContext('2d');
+var $=function(i){return document.getElementById(i)};
+var world,hugo,lea,T=0,playing=false,total=5,lastReal=null;
+
+function bg(c){var g=c.createLinearGradient(0,0,0,1080);g.addColorStop(0,'#9fd3f2');g.addColorStop(1,'#e6efc9');c.fillStyle=g;c.fillRect(0,0,1920,1080);
+  c.fillStyle='#8fb577';c.fillRect(0,880,1920,200);c.fillStyle='#76513c';[260,1700].forEach(function(x){c.fillRect(x,360,46,520);c.fillStyle='#6eaa69';c.beginPath();c.ellipse(x+23,330,150,140,0,0,6.3);c.fill();c.fillStyle='#76513c';});
+  A.props.bench(c,960,900,2.2);}
+function setup(){
+  world=A.createWorld({width:1920,height:1080});
+  hugo=world.add(A.character({id:'hugo',x:680,y:910,scale:1.55,facing:0.3}));
+  lea=world.add(A.character({id:'lea',x:1240,y:910,scale:1.45,facing:-0.3}));
+  world.background=function(c){bg(c)};
+}
+/* ---------- catalogue (généré depuis la bibliothèque) ---------- */
+var L=null, TABS=[
+ {id:'corps',label:'Corps',kind:'solo',cats:['corps']},
+ {id:'expr',label:'Expressions',kind:'expr'},
+ {id:'regard',label:'Regards',kind:'solo',cats:['regard','visage']},
+ {id:'bouche',label:'Bouche / lip-sync',kind:'lip'},
+ {id:'emo',label:'Émotions',kind:'solo',cats:['émotions']},
+ {id:'duo',label:'Duos',kind:'pair',hugs:false},
+ {id:'hug',label:'Câlins',kind:'pair',hugs:true},
+ {id:'seq',label:'Enchaînements',kind:'seq'}
+];
+var tab=TABS[0], PRESET={
+  walk:{distance:480},run:{distance:900,duration:1.8},stopGradually:{pre:'walk'},turnToward:{target:'lea'},point:{dir:1},wave:{side:'R'},touchFace:{where:'cheek'},postureChange:{type:'slump'},
+  talkGesture:{kind:'explain'},lookAt:{target:'lea'},gaze:{gx:-0.8,gy:0.3},glance:{gx:0.9},closeEyes:{reason:'tender'},armMove:{side:'R',x:70,y:-20,shape:2},
+  reactToApproach:{target:'lea',type:'shy',pre:'leaWalk'},sit:{pre:null}
+};
+function listFor(t){
+  L=L||A.list(); var out=[];
+  if(t.kind==='solo'){L.solo.forEach(function(a){if(t.cats.indexOf(a.category)>=0&&a.name!=='expression'&&a.name!=='lipsync')out.push(a)})}
+  if(t.kind==='expr'){L.expressions.forEach(function(n){out.push({name:n,desc:'Expression « '+n+' » (voir tableau dans la doc).'})})}
+  if(t.kind==='pair'){L.pair.forEach(function(a){var isH=a.name==='hug'||a.name.indexOf('hug_')===0;if(isH===!!t.hugs)out.push(a)})}
+  if(t.kind==='seq'){SEQS.forEach(function(s){out.push({name:s.id,desc:s.desc})})}
+  if(t.kind==='lip'){LIPS.forEach(function(s){out.push({name:s.id,desc:s.desc})})}
+  return out;
+}
+/* ---------- enchaînements ---------- */
+var SEQS=[
+ {id:'arrivee',desc:"Arrivée : Hugo marche, s'arrête progressivement, se tourne, salue ; Léa le regarde, s'approche, ils se serrent dans les bras puis se séparent doucement.",
+  run:function(){hugo.x=300;lea.x=1500;hugo.facing=0.3;
+   var s=A.sequence(hugo,0.3);s.play('walk',{distance:420,duration:2.6}).play('stopGradually',{duration:1}).play('wave',{duration:1.6});
+   A.lookAt(lea,hugo,{start:0.2,duration:6});A.lookAt(hugo,lea,{start:4.4,duration:3});
+   A.sequence(lea,4.6).play('walk',{distance:-420,duration:2.4}).play('stopGradually',{duration:1});
+   A.expression(lea,'happy',{start:4.5,duration:4});
+   A.playPair(hugo,lea,'hug_long',{start:8.6,duration:6.5,hold:true});
+   A.playPair(hugo,lea,'separateGently',{start:15.6,duration:2.6});
+   return 19.2;}},
+ {id:'declaration',desc:"Déclaration : Léa rougit, Hugo réagit (choc → amour), regards qui se verrouillent, visages proches puis sourire.",
+  run:function(){hugo.x=760;lea.x=1160;
+   A.say(lea,'Je suis amoureuse de toi depuis longtemps, Hugo.',{start:0.5,duration:3.2,expression:'shy',style:'shy',gestures:false});
+   A.play(lea,'shy',{start:0.5,duration:4,parallel:true});
+   A.lookAt(hugo,lea,{start:0.3,duration:6});A.play(hugo,'loveDeclarationReaction',{start:3.6,duration:4.4,parallel:true});
+   A.say(hugo,"Tu sais que je suis amoureux de toi aussi ?",{start:8.3,duration:2.8,expression:'love',style:'smile'});
+   A.playPair(hugo,lea,'lookIntoEyes',{start:11.4,duration:2.8,blush:0.8});
+   A.playPair(hugo,lea,'facesClose',{start:14.4,duration:3.4});
+   return 18.4;}},
+ {id:'conversation',desc:"Conversation naturelle : lip-sync sur du texte français, gestes variés (pas toujours les mêmes), clignements indépendants, regards qui se croisent.",
+  run:function(){
+   var t=A.say(hugo,"Salut Léa, alors, comment s'est passée ta journée ?",{start:0.6,duration:3.2,expression:'happy',style:'joy'});
+   t=A.say(lea,"Franchement, assez bizarre… mais plutôt bien, finalement !",{start:t+0.4,duration:3.6,expression:'shy',style:'shy'});
+   A.lookAt(hugo,lea,{start:0.5,duration:t,hold:false});A.lookAt(lea,hugo,{start:4.2,duration:4});A.gaze(lea,-0.6,0.5,{start:5.2,duration:1.2});
+   t=A.say(hugo,"Ah ouais ? Raconte-moi tout.",{start:t+0.4,duration:2.2,expression:'curious',style:'neutral'});
+   return t+0.8;}},
+ {id:'rires',desc:"Fou rire : Léa rit aux éclats, Hugo se met à rire aussi (les yeux ne se ferment qu'aux pics du rire), puis relâchement.",
+  run:function(){A.play(lea,'uncontrollableLaugh',{start:0.6,duration:3.8});A.play(hugo,'laughBody',{start:1.6,duration:3.4});A.expression(hugo,'relief',{start:5.2,duration:2});A.play(lea,'relief',{start:4.6,duration:2.6});return 8.2;}}
+];
+var PHR="Je t'aime aussi, Hugo. Je crois que je vais jamais oublier cette journée.";
+var LIPS=[
+ {id:'texte',desc:"Texte français → visèmes avec durées proportionnelles. Modifiez le texte ci-dessous.",run:function(o){var d=o.dur;A.say(hugo,o.text||PHR,{start:0.5,duration:d,style:o.style,expression:o.expr,gestures:false});return d+1.5;}},
+ {id:'voyelles',desc:"Visèmes explicites (A E I O U + fermé) avec durées : API de piste lipsync(ch,[{v,start,dur}]).",run:function(o){var items=[],t=0;['A','E','I','O','U','M','F','L','S','CH','A','O'].forEach(function(v){items.push({v:v,start:0.5+t,dur:0.4});t+=0.5});A.lipsync(hugo,items,{absolute:true,style:o.style});return 7.3;}},
+ {id:'phonemes',desc:"Phonèmes ARPAbet/IPA : 'HH AH L OW' etc. → visèmes, via durées.",run:function(o){var ph=['HH','AH','L','OW','_','W','ER','L','D'],items=[],t=0.5;ph.forEach(function(p){items.push({ph:p,start:t,dur:p==='_'?0.25:0.28});t+=p==='_'?0.25:0.28});A.lipsync(hugo,items,{absolute:true,style:o.style});return 4;}},
+ {id:'amplitude',desc:"Secours : enveloppe audio {fps,values} → visèmes variés (non cycliques). Ici une enveloppe synthétique.",run:function(o){var v=[],fps=30;for(var i=0;i<120;i++){var e=Math.max(0,Math.sin(i*0.31)*0.6+Math.sin(i*0.11)*0.4);v.push(i%47<6?0:e)}A.lipsyncFromAmplitude(hugo,{fps:fps,values:v,start:0.5},{start:0.5,style:o.style});return 5;}}
+];
+/* ---------- planification d'une démo ---------- */
+function build(){
+  setup(); var name=$('sel').value, o={dur:+$('dur').value,int:+$('int').value,spd:+$('spdc').value};
+  var tot=3;
+  if(tab.kind==='solo'){
+    var pr=Object.assign({},PRESET[name]||{}), opts={start:0.6,duration:o.dur,intensity:o.int,speed:o.spd};
+    if(name==='stopGradually'){A.play(hugo,'walk',{start:0.4,distance:420,duration:2.2});A.play(hugo,'stopGradually',{start:2.6,duration:o.dur});tot=3+o.dur;}
+    else if(name==='reactToApproach'){hugo.facing=0.3;A.play(lea,'walk',{start:0.5,distance:-420,duration:o.dur+1.2});A.play(hugo,name,{start:0.2,duration:o.dur+1.8,intensity:o.int,target:lea,type:$('xsel')?$('xsel').value:'shy',parallel:true});tot=o.dur+2.6;}
+    else if(name==='lookAt'){hugo.x=520;A.lookAt(hugo,lea,{start:0.3,duration:o.dur+3,turnBody:false});A.play(lea,'walk',{start:0.6,distance:-540,duration:o.dur});A.play(lea,'walk',{start:0.6+o.dur+.3,distance:540,duration:2});tot=o.dur+3.2;}
+    else if(name==='sit'){hugo.x=960;hugo.facing=0;A.play(hugo,'sit',{start:0.6,duration:o.dur});A.play(hugo,'standUp',{start:0.6+o.dur+2,duration:o.dur});tot=o.dur*2+3.4;}
+    else if(name==='turnToward'){A.play(hugo,'turnToward',Object.assign({target:lea,start:0.6,duration:o.dur,intensity:o.int}));A.play(hugo,'turnToward',{start:0.6+o.dur+0.8,duration:o.dur,yaw:-0.85});tot=o.dur*2+2;}
+    else{ if(name==='walk'||name==='run'){hugo.x=420;pr.distance=(name==='run'?900:480)*(o.dur/(name==='run'?1.8:2.5))}
+      var xs=$('xsel'); if(xs){pr[xs.dataset.key]=isNaN(+xs.value)?xs.value:+xs.value}
+      if(pr.target==='lea')pr.target=lea; A.play(hugo,name,Object.assign({},pr,opts)); tot=0.6+o.dur+1.4;
+      if(name==='lookAt'||name==='gaze'||/^look/.test(name)||name==='glance')A.lookAt(lea,hugo,{start:0.2,duration:tot});}
+    if(['wave','point','talkGesture','scratchHead','touchFace','shrug'].indexOf(name)>=0)A.lookAt(lea,hugo,{start:0.2,duration:tot});
+  } else if(tab.kind==='expr'){
+    A.expression(hugo,name,{start:0.5,duration:o.dur,intensity:o.int,fadeIn:0.4,fadeOut:0.5});A.expression(lea,name==='neutral'?'smile':'neutral',{start:0.5,duration:o.dur,intensity:o.int});
+    tot=o.dur+1.5;
+  } else if(tab.kind==='pair'){
+    var po={start:0.6,duration:o.dur,intensity:o.int,speed:o.spd}, xs2=$('xsel');
+    if(xs2&&xs2.dataset.key==='who'){po.who=xs2.value}
+    if(name==='separateGently'){hugo.x=840;lea.x=1010;A.playPair(hugo,lea,'hug',{start:0.3,duration:3,hold:true});A.playPair(hugo,lea,name,{start:4,duration:o.dur,intensity:o.int});tot=4+o.dur+1;}
+    else if(name==='hug_comfort'){A.expression(lea,'cry',{start:0.2,duration:o.dur,intensity:.6});A.playPair(hugo,lea,name,po);tot=o.dur+1.4;}
+    else if(name==='hug_behind'){hugo.x=1000;lea.x=1000+1;A.playPair(hugo,lea,name,Object.assign(po,{mover:'a'}));tot=o.dur+1.4;}
+    else{A.playPair(hugo,lea,name,po);tot=o.dur+1.4;}
+    if(name==='tenderKiss'||name==='cheekKiss')tot=o.dur+1.2;
+  } else if(tab.kind==='seq'){var s=SEQS.filter(function(x){return x.id===name})[0];hugo.x=700;lea.x=1240;tot=s.run();
+  } else if(tab.kind==='lip'){var l=LIPS.filter(function(x){return x.id===name})[0];tot=l.run({dur:o.dur,text:$('txt')?$('txt').value:null,style:$('xsty')?$('xsty').value:'neutral',expr:$('xexp')?$('xexp').value:null});
+    A.lookAt(lea,hugo,{start:0.2,duration:tot});}
+  total=tot; T=0; $('scrub').max=Math.round(total*1000);
+}
+/* ---------- UI ---------- */
+function fillSel(){var s=$('sel');s.innerHTML='';var cur=null;listFor(tab).forEach(function(a){var op=document.createElement('option');op.value=a.name;op.textContent=a.name;op.title=a.desc||'';s.appendChild(op)});onSel()}
+function onSel(){
+  var a=listFor(tab).filter(function(x){return x.name===$('sel').value})[0]||{};$('desc').textContent=a.desc||'';
+  var ex=$('extra');ex.innerHTML='';var nm=$('sel').value;
+  function addSel(label,key,opts){ex.innerHTML+='<label>'+label+'<select id="xsel" data-key="'+key+'" style="grid-column:2/4">'+opts.map(function(o){return '<option>'+o+'</option>'}).join('')+'</select></label>'}
+  if(tab.kind==='solo'){ if(nm==='touchFace')addSel('Où','where',['cheek','chin','mouth','nose','forehead','neck']);
+    if(nm==='talkGesture')addSel('Geste','kind',['explain','open','emphasis','count','small','chest']);
+    if(nm==='postureChange')addSel('Type','type',['slump','straighten','shiftWeight','relax']);
+    if(nm==='reactToApproach')addSel('Type','type',['shy','welcome','surprised','nervous']);
+    if(nm==='closeEyes')addSel('Raison','reason',['tender','kiss','laugh','relief','pain']);
+    if(nm==='wave'||nm==='scratchHead')addSel('Main','side',['R','L']); }
+  if(tab.kind==='pair'&&(nm==='holdHands'||nm==='handOnShoulder'||nm==='handOnBack'))addSel('Qui agit','who',['a','b']);
+  if(tab.kind==='lip'){ex.innerHTML='<textarea id="txt">'+PHR+'</textarea><label>Style<select id="xsty" style="grid-column:2/4">'+Object.keys(A.SPEECH_STYLES).map(function(k){return '<option>'+k+'</option>'}).join('')+'</select></label><label>Expression<select id="xexp" style="grid-column:2/4"><option value="">(aucune)</option>'+Object.keys(A.expressions).map(function(k){return '<option>'+k+'</option>'}).join('')+'</select></label>'}
+  var dd={walk:2.5,run:1.8,sit:1.2,stopGradually:1.2,reactToApproach:2.6};var d=dd[nm]||(tab.kind==='solo'?(A.clips[nm]&&A.clips[nm].duration||2.5):(A.pairs[nm]?A.pairs[nm].duration:3));
+  if(typeof d==='function')d=1.5;if(tab.kind==='lip')d=6;if(tab.kind==='expr')d=2.8; $('dur').value=d; sync();
+}
+function sync(){$('durV').textContent=(+$('dur').value).toFixed(1);$('intV').textContent=(+$('int').value).toFixed(2);$('spdV').textContent=(+$('spdc').value).toFixed(2);$('dur').disabled=tab.kind==='seq';}
+function drawVis(t){
+  var el=$('vis');if(tab.kind!=='lip'&&tab.kind!=='seq'){el.innerHTML='';return}
+  var tr=hugo.lip.concat(lea.lip), items=[];tr.forEach(function(x){items=items.concat(x.items)});
+  if(!el.dataset.n||+el.dataset.n!==items.length||el.dataset.k!==$('sel').value){el.dataset.n=items.length;el.dataset.k=$('sel').value;el.innerHTML=items.map(function(i,k){return '<b id="v'+k+'">'+i.v+'</b>'}).join('')}
+  items.forEach(function(i,k){var b=$('v'+k);if(b)b.className=(t>=i.s&&t<i.e)?'on':''});
+}
+var frame=0;
+function render(){
+  var fps=+$('fps').value, tq=Math.floor(T*fps+1e-6)/fps; world.draw(cx,tq);
+  var P=world.solve(tq),h=P.hugo;
+  $('tt').textContent=tq.toFixed(2)+' s / '+total.toFixed(1)+' s'; if(document.activeElement!==$('scrub'))$('scrub').value=Math.round(T*1000);
+  var m=h.mouth;$('info').textContent='t = '+tq.toFixed(3)+'  (image '+Math.round(tq*fps)+')\nHugo  x='+h.X.toFixed(0)+'  vitesse='+h.v.toFixed(0)+' px/s\nyeux ouverts='+h.eyes.open.toFixed(2)+'  blush='+h.blush.toFixed(2)+'\nbouche open='+m.open.toFixed(2)+' w='+m.w.toFixed(2)+' round='+m.round.toFixed(2)+'\nbras IK: L '+(h.arms.L.clamped?'étiré':'ok')+' / R '+(h.arms.R.clamped?'étiré':'ok');
+  drawVis(tq);
+}
+function tick(ts){
+  if(playing){ if(lastReal==null)lastReal=ts; var dt=Math.min(0.1,(ts-lastReal)/1000)*(+$('spd').value); lastReal=ts; T+=dt; if(T>=total){T=total;playing=false;lastReal=null} } else lastReal=null;
+  render(); requestAnimationFrame(tick);
+}
+$('bPlay').onclick=function(){if(T>=total-0.01||tab.kind==='x')T=0;build();playing=true;lastReal=null};
+$('bPause').onclick=function(){playing=!playing;lastReal=null;$('bPause').textContent=playing?'⏸ Pause':'⏵ Reprendre'};
+$('bReset').onclick=function(){playing=false;build();T=0};
+$('bPrev').onclick=function(){playing=false;T=Math.max(0,T-1/+$('fps').value)};
+$('bNext').onclick=function(){playing=false;T=Math.min(total,T+1/+$('fps').value)};
+$('scrub').oninput=function(){playing=false;T=+$('scrub').value/1000};
+['dur','int','spdc'].forEach(function(i){$(i).oninput=sync});
+$('sel').onchange=function(){onSel();build();playing=true;T=0};
+var tb=$('tabs');TABS.forEach(function(t){var b=document.createElement('button');b.textContent=t.label;b.onclick=function(){tab=t;[].forEach.call(tb.children,function(x){x.className=''});b.className='on';fillSel();build();playing=true;T=0};tb.appendChild(b)});
+tb.children[0].className='on';
+window.__demo={build:build,get T(){return T},set T(v){T=v},get total(){return total},setTab:function(id){tab=TABS.filter(function(t){return t.id===id})[0];fillSel();build()},select:function(n){$('sel').value=n;onSel();build()},render:render,get world(){return world},listFor:listFor,TABS:TABS,setFps:function(f){$('fps').value=String(f)},setText:function(t){var e=$('txt');if(e)e.value=t}};
+setup();fillSel();build();playing=true;requestAnimationFrame(tick);
+window.addEventListener('error',function(e){document.title='ERREUR '+e.message});
+})();
+</script></body></html>

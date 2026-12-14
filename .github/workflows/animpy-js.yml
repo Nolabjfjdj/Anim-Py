@@ -1,0 +1,38 @@
+name: AnimPy.js - tests et rendu
+on:
+  workflow_dispatch:
+    inputs:
+      scene:
+        description: "Exemple à rendre (examples/*.js)"
+        default: "examples/arrivee.js"
+      fps:
+        description: "FPS (24, 30 ou 60)"
+        default: "24"
+  push:
+    paths: ["animpy-js/**", ".github/workflows/animpy-js.yml"]
+jobs:
+  test-render:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: animpy-js } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: pip install playwright && python -m playwright install --with-deps chromium
+      - run: sudo apt-get install -y ffmpeg
+      - name: Assembler et inventaire
+        run: python3 tools/build.py && node tools/gen_inventory.js
+      - name: Tests
+        run: python3 tests/run_tests.py tests/out
+      - name: Rendu exemple
+        run: python3 tools/render.py --scene "${{ github.event.inputs.scene || 'examples/arrivee.js' }}" --fps "${{ github.event.inputs.fps || '24' }}" --output tests/out/exemple.mp4
+      - name: ZIP autonome
+        run: cd .. && zip -r animpy-js/AnimPy-js.zip animpy-js -x "animpy-js/tests/out/*" "animpy-js/*.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: animpy-js
+          path: |
+            animpy-js/tests/out
+            animpy-js/AnimPy-js.zip
