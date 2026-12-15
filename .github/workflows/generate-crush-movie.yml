@@ -5,6 +5,7 @@ on:
   push:
     paths:
       - "claude-engine/v/story.js"
+      - "claude-engine/v/style.js"
       - "scripts/build_movie.py"
       - "scripts/render_movie.py"
       - ".github/workflows/generate-crush-movie.yml"

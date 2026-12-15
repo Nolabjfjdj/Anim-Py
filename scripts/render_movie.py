@@ -35,7 +35,7 @@ def render(scene_index: int, output: Path):
         command = [
             "ffmpeg", "-y", "-loglevel", "error",
             "-f", "image2pipe", "-vcodec", "mjpeg", "-framerate", str(FPS), "-i", "-",
-            "-an", "-c:v", "libx264", "-preset", "ultrafast", "-crf", "20",
+            "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "17",
             "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(output)
         ]
         process = subprocess.Popen(command, stdin=subprocess.PIPE)
@@ -44,7 +44,7 @@ def render(scene_index: int, output: Path):
             for index in range(frame_count):
                 timestamp = start + index / FPS
                 encoded = page.evaluate(
-                    "(t) => { window.draw(t); return document.getElementById('c').toDataURL('image/jpeg', 0.88).split(',')[1]; }",
+                    "(t) => { window.draw(t); return document.getElementById('c').toDataURL('image/jpeg', 0.95).split(',')[1]; }",
                     timestamp
                 )
                 process.stdin.write(base64.b64decode(encoded))
