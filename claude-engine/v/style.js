@@ -90,7 +90,7 @@ const MOODS={
 const KEYS=["sm","bl","br","tl","tr","hp","eo","sh","op","ro","bu","tear","sweat","lv"];
 function moodVec(m){const b=MOODS[m]||MOODS.neutral,v={};for(const k of KEYS)v[k]=b[k]!==undefined?b[k]:(k==="eo"?1:0);return v}
 function mixVec(a,b,u){const v={};for(const k of KEYS)v[k]=lerp(a[k],b[k],u);return v}
-const REACT={laugh:"happy",panic:"worry",sad:"worry",worry:"worry",happy:"happy"};
+const REACT={panic:"worry",sad:"worry",worry:"worry"};
 const BASE=["neutral","neutral","neutral","neutral","happy","neutral","neutral","neutral"];
 const MEV={};
 function moodEvents(si,id){
