@@ -48,12 +48,14 @@ function lipAt(d,t){
 // ---------- Chronologie (script remis dans l'ordre, pauses pour le narrateur, le téléphone et le baiser) ----------
 const L7=movieScenes[7].lines, i0=L7.findIndex(l=>l[1]==="Je veux juste être sûr.");
 if(i0>=0&&L7[i0+1][1]==="Alors je te le confirme."){const [,ok]=L7.splice(i0,2);const j=L7.findIndex(l=>l[1]==="Je veux juste être sûr.");L7.splice(j+1,0,ok)}
+const PAUSES=[[0,"Coucou",3.4],[1,"En fait… J'avais",2.2],[3,"Salut Léa",3.4],[6,"Il faut que je te dise",2.2],[7,"Alors on pourra",1.0]];
 const D=[],R=[];let T=3.4,KISS=0,PH0=0;const PHD=6.2,KD=5.6,TITLE=3.4;
 movieScenes.forEach((s,si)=>{
  const start=T;T+=TITLE;
  s.lines.forEach(([who,text,mood],i)=>{
   if(si===0&&text.startsWith("ATTENDS")){PH0=T;T+=PHD}
   if(text.startsWith("C'était… vraiment")){KISS=T;T+=KD}
+  for(const [ps,pt,sec] of PAUSES)if(si===ps&&text.startsWith(pt))T+=sec;
   const dur=Math.max(2.3,Math.min(8,text.length/13.5+.9));
   const d={si,i,who,text,mood,start:T,end:T+dur};d.vis=mkVis(text,T+.12,T+dur-.3);D.push(d);T+=dur+.5;
  });
@@ -62,7 +64,7 @@ movieScenes.forEach((s,si)=>{
 window.SCENE_RANGES=R;window.MOVIE_DURATION=T+3;
 const at=(si,txt)=>(D.find(d=>d.si===si&&d.text.startsWith(txt))||{start:1e9}).start;
 const endOf=(si,txt)=>(D.find(d=>d.si===si&&d.text.startsWith(txt))||{end:1e9}).end;
-const M={phone:PH0,ph1:PH0+PHD,lea:at(0,"Coucou"),comme:at(2,"Comme ça"),oui:at(2,"Oui…"),stopW:at(2,"Comme ça")-.6,goW:at(2,"Ça me plaît")-.2,
+const M={phone:PH0,ph1:PH0+PHD,lea:at(0,"Coucou"),lucas:at(3,"Salut Léa"),regarde:at(0,"Regarde-les"),comme:at(2,"Comme ça"),oui:at(2,"Oui…"),stopW:at(2,"Comme ça")-.6,goW:at(2,"Ça me plaît")-.2,
  hugo3:at(3,"Tout va bien"),grab:at(3,"Oui, mon"),lucasGo:at(3,"Bon… Je vous"),hug:at(5,"Viens là")+.6,sit:at(6,"Autant"),hug2:at(6,"Je t'aime aussi")+.3};
 const sceneEnd=si=>R[si].end;
 
@@ -88,16 +90,18 @@ const MOODS={
 const KEYS=["sm","bl","br","tl","tr","hp","eo","sh","op","ro","bu","tear","sweat","lv"];
 function moodVec(m){const b=MOODS[m]||MOODS.neutral,v={};for(const k of KEYS)v[k]=b[k]!==undefined?b[k]:(k==="eo"?1:0);return v}
 function mixVec(a,b,u){const v={};for(const k of KEYS)v[k]=lerp(a[k],b[k],u);return v}
-const REACT={laugh:"happy",shock:"shock",panic:"worry",sly:"curious",sad:"worry",worry:"worry",happy:"happy",tired:"neutral",skeptic:"neutral",curious:"neutral",neutral:null,shy:null};
-const BASE=[ "neutral","shy","shy","neutral","happy","shy","shy","shy" ];
+const REACT={laugh:"happy",panic:"worry",sad:"worry",worry:"worry",happy:"happy"};
+const BASE=["neutral","neutral","neutral","neutral","happy","neutral","neutral","neutral"];
 const MEV={};
 function moodEvents(si,id){
  const key=si+id;if(MEV[key])return MEV[key];
- const ev=[[-1e9,BASE[si]]];
+ const ev=[[-1e9,BASE[si]]],own=D.filter(d=>d.si===si&&d.who===id);
  D.filter(d=>d.si===si).forEach(d=>{
-  if(d.who===id){let m=d.mood;if(si===6&&d.text.startsWith("Je t'aime"))m="love";ev.push([d.start,m])}
-  else{const r=REACT[d.mood];ev.push([d.start+.35+.25*hs(d.i*5+sdOf(id)),r||BASE[si]])}
+  if(d.who===id){let m=d.mood;if(si===6&&d.text.startsWith("Je t'aime"))m="love";ev.push([d.start,m]);
+   const nx=own.find(q=>q.start>d.start);if(!nx||nx.start>d.end+6)ev.push([d.end+6,BASE[si]])}
+  else{const r=REACT[d.mood];if(r)ev.push([d.start+.35+.25*hs(d.i*5+sdOf(id)),r])}
  });
+ ev.sort((a,b)=>a[0]-b[0]);
  return MEV[key]=ev;
 }
 function moodAt(si,id,t){
@@ -152,7 +156,7 @@ function getArms(o,tw,tx,bob){
  for(const sd of [-1,1]){
   const sh=[tx+sd*70*tw,-208+bob*.4-(o.shr||0)];
   let tg=o.hand&&o.hand[sd];
-  if(!tg){const sw=Math.sin(ph+(sd>0?Math.PI:0))*walk;tg=[tx+sd*(112*tw+4)+sw*sd*6,-92-Math.abs(sw)*4+bob*.3]}
+  if(!tg){const sw=Math.sin(ph+(sd>0?Math.PI:0))*walk;tg=[tx+sd*(112*tw+4-Math.abs(sw)*6),-92-sw*20+bob*.3]}
   out[sd]=ik(sh,tg,sd);
  }
  return out;
@@ -163,7 +167,7 @@ function drawPhone(h){X.save();X.translate(h[0]-6,h[1]-26);X.rotate(-.18);box(-2
 function eyes(o,P,dir,cl_,bk){
  const lidOpen=P.eo;
  for(const s of [-1,1]){
-  const far=(s*dir<0)?Math.abs(dir):0,es=(1-.28*far)*(1+.06*Math.abs(dir)*(far?0:1));
+  const far=(s*dir<0)?Math.abs(dir):0,es=1-.07*far;
   const x=dir*34+s*52*(1-.3*Math.abs(dir)),y=-348+(P.hp>.5?0:0);
   const shut=Math.max(cl_,bk),hp=cl(P.hp),lv=cl(P.lv);
   const wOpen=(shut<.85?1:0)*(1-hp)*(1-lv),sq=1-shut*1.1;
@@ -189,7 +193,7 @@ function eyes(o,P,dir,cl_,bk){
  }
 }
 function mouth(o,P,dir,V,kiss){
- const mx=dir*(34+kiss*86),my=-300-kiss*20,sm=P.sm;
+ const mx=dir*(34+kiss*86),my=-284-kiss*30,sm=P.sm;
  let open=Math.max(V.o,P.op*(P.ro?1:(.7+.3*Math.sin(o.t*13))))*(1-(V.press||0)*.9);
  if(o.laugh)open=Math.max(open,.45+.35*Math.abs(Math.sin(o.t*10)));
  const wd=26+V.wd*18-V.r*10+(sm>0?sm*8:0)-kiss*14;
@@ -241,17 +245,19 @@ function drawHead(id,o,P,bob){
  X.restore();
 }
 function drawLegs(o,tw,tx){
- const walk=o.walk||0,ph=o.ph||0;
- if(o.sit){for(const s of [-1,1]){limb([[tx+s*35*tw,-85],[tx+s*75*tw,-50],[tx+s*70*tw,-8]],40,"#3b3652");oval(tx+s*78*tw,0,42,20,"#fff")}}
- else for(const s of [-1,1]){
-  const p=ph+(s>0?0:Math.PI),sw=Math.sin(p)*walk,lift=Math.max(0,Math.cos(p))*14*walk;
-  limb([[tx*.5+s*38*tw,-95],[tx*.5+s*38*tw+sw*34,-14-lift]],42,"#3b3652");
-  oval(tx*.5+s*(46*tw)+sw*34,-4-lift,40,20,"#fff");
+ const walk=o.walk||0,ph=o.ph||0,u=cl(o.sit||0);
+ for(const s of [-1,1]){
+  const p=ph+(s>0?0:Math.PI),sw=Math.sin(p)*walk*(1-u),lift=Math.max(0,Math.cos(p))*16*walk*(1-u);
+  const hip=[lerp(tx*.5+s*38*tw,tx+s*35*tw,u),lerp(-95,-85,u)];
+  const foot=[lerp(tx*.5+s*38*tw+sw*40,tx+s*70*tw,u),lerp(-14-lift,-8,u)];
+  const mid=[lerp((hip[0]+foot[0])/2+sw*5,tx+s*75*tw,u),lerp((hip[1]+foot[1])/2,-50,u)];
+  limb([hip,mid,foot],lerp(42,40,u),"#3b3652");
+  oval(lerp(tx*.5+s*46*tw+sw*40,tx+s*78*tw,u),lerp(-4-lift,0,u),lerp(40,42,u),20,"#fff");
  }
 }
 function drawPerson(id,o,pass){
  pass=pass||"all";
- const k=LOOK[id],t=o.t,s=o.s,dir=o.dir||0,turn=o.turn!==undefined?o.turn:dir*.5,tw=1-.38*Math.abs(turn),tx=turn*10+(o.lean||0);
+ const k=LOOK[id],t=o.t,s=o.s,dir=o.dir||0,turn=o.turn!==undefined?o.turn:dir*.5,tw=1-.38*Math.abs(turn),tx=turn*10+(o.lean||0)+Math.sin(o.ph||0)*4*(o.walk||0);
  const walk=o.walk||0,ph=o.ph||0;
  const bob=Math.sin(t*1.9+sdOf(id))*2.2+(walk?Math.abs(Math.sin(ph))*-7*walk:0)+(o.shake?Math.sin(t*22)*o.shake*5:0);
  const arms=getArms(o,tw,tx,bob),far=o.farSide||0;
@@ -280,7 +286,7 @@ function drawPerson(id,o,pass){
 // ---------- Décors ----------
 const CACHE={};
 function paint(kind,off){
- const sky={school:["#8ccbf2","#ffe9cf"],courtyard:["#96d3f5","#fff0d8"],hallway:["#f6c894","#efab70"],home:["#35315f","#5a4478"],night:["#141a42","#3d3268"],park:["#9bd5f7","#e8f6e2"]}[kind];
+ const sky={school:["#8ccbf2","#ffe9cf"],courtyard:["#96d3f5","#fff0d8"],hallway:["#f6c894","#efab70"],lockers:["#f6c894","#efab70"],home:["#35315f","#5a4478"],night:["#141a42","#3d3268"],park:["#9bd5f7","#e8f6e2"]}[kind];
  const g=X.createLinearGradient(0,0,0,1080);g.addColorStop(0,sky[0]);g.addColorStop(1,sky[1]);X.fillStyle=g;X.fillRect(0,0,1920,1080);
  const floor=(c,y=780)=>{X.fillStyle=c;X.fillRect(0,y,1920,1080-y)};
  const cloud=(x,y)=>{for(const [a,b,r] of [[0,0,55],[65,-25,70],[135,0,52]])oval(x+a,y+b,r,r*.75,"#fff",0)};
@@ -289,12 +295,30 @@ function paint(kind,off){
  if(kind==="school"){box(260,200,1400,600,12,"#e9b98f");box(230,170,1460,60,10,"#c0604d");for(let x=340;x<1550;x+=200)for(const y of [300,500])if(y===300||x<800||x>1000)box(x,y,120,140,10,"#bfe5f5");box(860,550,200,250,8,"#6b4a58");box(780,255,360,70,12,"#4f6fe0");text("LYCÉE",960,305,42,"#fff",0);floor("#c9bdb4")}
  if(kind==="courtyard"){box(0,420,1920,360,0,"#e7c3a1");for(let x=60;x<1900;x+=250)box(x,480,130,170,10,"#bfe5f5");floor("#cbbfb4");tree(130);tree(1800)}
  if(kind==="park"){floor("#a9d27e");tree(160);tree(430);tree(1500);tree(1790);X.beginPath();X.moveTo(860,780);X.lineTo(1060,780);X.lineTo(1400,1080);X.lineTo(520,1080);fill("#e8d3a8",0)}
- if(kind==="hallway"){const o=((off||0)%170+170)%170;
-  for(let y=40;y<780;y+=60)for(let x=(y%120?0:-70)-o%140;x<1920;x+=140)box(x+3,y,132,52,4,"rgba(255,255,255,.08)",0);
-  for(let x=60-o-170;x<1920;x+=170){const idx=Math.round((x+o-60)/170);box(x,260,150,520,10,((idx%2)+2)%2?"#5b7fd6":"#6f91e0");for(const y of [310,340,370])seg([[x+40,y],[x+110,y]],8,INK);oval(x+120,520,8,8,"#ffd56a",3)}
-  floor("#b9adb8");for(let x=-o;x<1920;x+=170)seg([[x,780],[x-60,1080]],3,"rgba(0,0,0,.08)")}
+ if(kind==="hallway"||kind==="lockers")hall(off||0,kind==="lockers");
  if(kind==="home"){for(let x=40;x<1920;x+=110)seg([[x,0],[x,780]],4,"rgba(255,255,255,.05)");box(1250,120,420,400,12,"#1c2658",14);oval(1550,220,42,42,"#fff3c4",0);seg([[1460,125],[1460,515]],10,INK);for(const x of [1190,1665])box(x,100,75,480,35,"#8a6bd1");for(const [x,c] of [[260,"#f0a070"],[520,"#7ac0e0"]])box(x,200,180,130,8,c,10);floor("#4a3560");box(220,540,1480,300,70,"#7a5cb8",8);box(160,660,160,220,50,"#6a4ea6");box(1600,660,160,220,50,"#6a4ea6")}
  if(kind==="night"){for(let i=0;i<70;i++)oval((i*337)%1920,(i*149)%500,3,3,"#fff4d0",0);oval(330,190,70,70,"#fff1c0",0);box(1080,330,620,470,8,"#6d4a72");X.beginPath();X.moveTo(1040,340);X.lineTo(1390,110);X.lineTo(1740,340);fill("#4a2f55");box(1310,560,160,240,8,"#3b2745");for(const x of [1140,1540])box(x,450,110,120,8,"#ffd27a");box(590,330,18,460,6,"#2a2442");oval(600,320,42,30,"#ffe29a");floor("#2b2848")}
+}
+
+// ---------- Couloir long et varié (aucune répétition visible) ----------
+function hall(off,only){
+ const W=200,c0=Math.floor(off/W)-1,c1=c0+Math.ceil(1920/W)+2;
+ X.fillStyle="#f3cfa8";X.fillRect(0,0,1920,780);
+ X.fillStyle="#e5b98c";X.fillRect(0,700,1920,80);
+ for(let c=Math.floor((off-60)/380)-1;c<Math.ceil((off+1980)/380);c++){const x=c*380+hs(c*2.7)*120-off;box(x,50,170,24,10,"#fffbe8",3)}
+ for(let c=c0;c<=c1;c++){
+  const x=c*W-off,r=only?0:hs(c*3.17+1.3),ty=r<.45?0:r<.62?1:r<.74?2:r<.86?3:r<.94?4:5;
+  if(ty===0){const cols=["#5b7fd6","#6f91e0","#4f9bb0","#7a6fd0"],c0_=cols[Math.floor(hs(c*1.9)*4)];
+   for(let i=0;i<3;i++){const lx=x+4+i*66;box(lx,260,62,520,8,i%2?cols[(Math.floor(hs(c*1.9)*4)+1)%4]:c0_,5);for(const y of [310,338,366])seg([[lx+14,y],[lx+48,y]],6,INK);oval(lx+50,520,6,6,"#ffd56a",3);box(lx+10,640,42,10,4,"rgba(0,0,0,.12)",0)}}
+  else if(ty===1){const cc=["#c9915f","#8a6bd1","#5fae8a"][Math.floor(hs(c*5.3)*3)];box(x+36,300,128,480,10,cc,6);box(x+62,340,76,100,8,"#bfe5f5",5);oval(x+148,560,7,7,"#ffd56a",3);box(x+78,300-36,44,30,6,"#fff",4);text(String(1+Math.floor(hs(c*7.1)*9)),x+100,300-12,24,INK,0)}
+  else if(ty===2){box(x+18,320,164,300,8,"#d9b27c",6);for(let i=0;i<6;i++){const px=x+34+(i%3)*50,py=342+Math.floor(i/3)*130;box(px,py,38,110,3,["#fff","#ffd1e2","#bfe5f5","#fff3a8"][Math.floor(hs(c*9+i)*4)],3)}}
+  else if(ty===3){box(x+20,270,160,300,12,"#bfe5f5",7);seg([[x+100,270],[x+100,570]],7,INK);seg([[x+20,420],[x+180,420]],7,INK);box(x+14,570,172,16,6,"#d9b27c",5)}
+  else if(ty===4){box(x+30,640,140,50,10,"#a9703f",6);box(x+40,690,16,90,4,"#7c503c",4);box(x+144,690,16,90,4,"#7c503c",4);oval(x+100,560,34,70,"#62b27a",5);box(x+82,610,36,50,8,"#c0604d",5)}
+  else{oval(x+100,330,46,46,"#fff",6);seg([[x+100,330],[x+100,300]],5,INK);seg([[x+100,330],[x+122,336]],5,INK);box(x+30,560,34,120,8,"#d4524d",5)}
+ }
+ const fo=((off%150)+150)%150;X.fillStyle="#b9adb8";X.fillRect(0,780,1920,300);
+ for(let x=-fo;x<2100;x+=150)seg([[x,780],[x-70,1080]],3,"rgba(0,0,0,.09)");
+ for(const y of [840,920,1010])seg([[0,y],[1920,y]],3,"rgba(0,0,0,.07)");
 }
 function background(kind,blur){
  const key=kind+blur;
@@ -304,7 +328,7 @@ function background(kind,blur){
   CACHE[key]=c}
  return CACHE[key];
 }
-function drawBG(kind,scroll){if(kind==="hallway"){X=C;paint("hallway",scroll)}else X.drawImage(background(kind,0),0,0)}
+function drawBG(kind,scroll,si){if(kind==="hallway"){X=C;paint(si===3?"lockers":"hallway",scroll)}else X.drawImage(background(kind,0),0,0)}
 
 // ---------- Mise en scène ----------
 // o[id] : x,y,s (échelle), hand{-1,1}, sit, lean, dir..., calculé puis complété par finish()
@@ -330,14 +354,27 @@ function layout(si,t){
   o[id]={id,t,x,y:930,s:sc,hand:{},P:null}});
  const h=o.hugo,l=o.lea;
  if(si===0){
-  const a=ease((t-M.lea+3.2)/3);
+  const a=ease((t-M.lea+3.4)/3.0);
   l.x=2150-1000*a;o.emma.x=2400-880*a;
   h.phone=1-ease((t-at(0,"MAIS REGARDE")-.5)/.7);
   h.phoneHold=h.phone;
   // Mathis se rapproche pour voir
   o.mathis.x=420+70*ease((t-M.ph1)/1.4);
+  const wh=ease((t-(M.regarde-2.2))/2.2);  // Mathis et Emma s'écartent pour chuchoter, un peu derrière
+  o.mathis.x=lerp(o.mathis.x,1560,wh);o.emma.x=lerp(o.emma.x,1750,wh);
+  for(const q of [o.mathis,o.emma]){q.y=lerp(930,880,wh);q.s=lerp(1.05,.9,wh)}
  }
  if(si===1||si===6||si===7){for(const id in o)o[id].sit=1}
+ if(si===1){
+  const bah=at(1,"Bah oui, viens"),tS1=bah+1.4,tU=at(1,"Je sais, c'est bizarre")+1.0,att=at(1,"Non, attends"),tR=at(1,"Je veux bien")+.8;
+  const t0=D.find(d=>d.si===1).start-.3,tP=at(1,"Je peux");
+  let x=lerp(1950,1270,ease((t-t0)/Math.max(2,tP-t0-.2)));
+  x=lerp(x,1130,ease((t-(bah+.5))/1.0));
+  x+=230*ease((t-(tU+.6))/1.5)-230*ease((t-(att+.2))/1.6);
+  l.x=x;l.sit=cl(ease((t-tS1)/.8)-ease((t-tU)/.8)+ease((t-tR)/.8));
+  const env=ease((t-att)/.4)*ease((att+2.6-t)/.7);
+  if(env>0)h.hand[1]=[lerp(112,175,env),lerp(-92,-195,env)];
+ }
  if(si===2){
   const clasp=ease((t-M.oui)/1.1),offer=ease((t-M.comme)/.9);
   h.x=790;l.x=1090;
@@ -354,7 +391,8 @@ function layout(si,t){
   h.x=-300+1070*ar;
   const go=ease((t-M.grab+.2)/1.0);
   l.x=1110-50*go;
-  const lg=ease((t-M.lucasGo-.8)/3.2);o.lucas.x=1530+900*lg;
+  const lg=ease((t-M.lucasGo-.8)/3.2),arr=ease((t-(M.lucas-3.3))/3.0),st=ease((t-at(3,"Tu sais, j'ai"))/1.0);
+  o.lucas.x=lerp(2400,1560,arr)-110*st+960*lg;
   if(go>0){const cl2=ease((t-M.grab)/.9);const gap=(l.x-h.x)/h.s;h.hand[1]=[lerp(110,gap*.5,cl2),lerp(-92,-128,cl2)];l.hand[-1]=[lerp(-110,-gap*.5,cl2),lerp(-92,-128,cl2)];h.clasp=cl2}
  }
  if(si===5||si===6){
@@ -397,7 +435,7 @@ function finish(si,t,cast){
   // direction de la tête
   const cur=dirToward(cast,id,targetOf(si,id,d,cast,pv)),prv=dirToward(cast,id,targetOf(si,id,pv,cast,pp));
   let dir=lerp(prv,cur,ease((t-(d?d.start:0))/.45))*mag;
-  if(o.hug)dir=lerp(dir,(id==="hugo"?1:-1)*.8,o.hug);
+  if(o.hug)dir=lerp(dir,id==="hugo"?.35:-.8,o.hug);
   if(o.kiss)dir=lerp(dir,(id==="hugo"?1:-1)*1,ease(o.kiss*1.4));
   o.dir=dir;if(o.turn===undefined)o.turn=dir*.5;
   // humeur
@@ -439,7 +477,7 @@ function finish(si,t,cast){
   const pat=Math.max(0,Math.sin((t-(si===5?M.hug:M.hug2))*1.1-2))*(Math.sin(t*5)*.5);
   const sw=Math.sin(t*.9)*3*a;
   o.lean=(o.lean||0)+sd*9*a;
-  o.hdx=-sd*92*a+sw;o.tilt=(o.tilt||0)*(1-a)+sd*.13*a;o.hdy=(o.hdy||0)*(1-a)+6*a;
+  o.hdx=(sd>0?2:0)*a+sw;o.tilt=(o.tilt||0)*(1-a)+(sd>0?.1:-.05)*a;o.hdy=(o.hdy||0)*(1-a)+(sd>0?-10:4)*a;
   const tx=(ot.x-me.x)/me.s;
   o.hand[sd]=[lerp(112*sd,tx+sd*46,a),lerp(-92,-205+pat*6,a)];
   o.hand[-sd]=[lerp(-112*sd,tx*.9,a),lerp(-92,-165+pat*4,a)];
@@ -460,9 +498,9 @@ function finish(si,t,cast){
 // marche : phase dérivée de la vitesse réelle (pas de glissement des pieds)
 function walkState(si,t,cast){
  const dt=.03,a=layout(si,t-dt),b=layout(si,t+dt),S0=scroll(si,t-dt),S1=scroll(si,t+dt);
- for(const id in cast){const o=cast[id],A=47*o.s;
+ for(const id in cast){const o=cast[id],A=44*o.s;
   const v=((b[id].x+S1)-(a[id].x+S0))/(2*dt);
-  o.walk=Math.min(1,Math.abs(v)/55);o.ph=(o.x+scroll(si,t))/A;
+  o.walk=Math.min(1,Math.abs(v)/50);o.ph=(o.x+scroll(si,t))/A;
   if(o.walk>.02&&!o.dirOverride)o.faceV=Math.sign(v)}
 }
 
@@ -547,11 +585,11 @@ function draw(t){
  walkState(si,t,cast);
  const {d,k}=finish(si,t,cast);
  // direction de marche : tourner le corps dans le sens du déplacement
- for(const id in cast){const o=cast[id];if(o.walk>.3&&o.faceV&&!o.hug&&!o.clasp){o.dir=lerp(o.dir,o.faceV*.9,o.walk);o.turn=o.dir*.7}}
+ for(const id in cast){const o=cast[id];if(o.walk>.3&&o.faceV&&!o.hug){o.dir=lerp(o.dir,o.faceV*.9,o.walk*(o.clasp?.5:1));o.turn=o.dir*.7;o.tilt=(o.tilt||0)+Math.sin(o.ph)*.035*o.walk;o.hdy=(o.hdy||0)-Math.abs(Math.sin(o.ph))*4*o.walk}}
  const cam=camera(si,t,cast,d,k),S=scroll(si,t);
  X.save();
  X.translate(960,640);X.scale(cam.z,cam.z);X.translate(-cam.cx,-640);
- drawBG(s.bg,S);
+ drawBG(s.bg,S,si);
  if(si===1||si===6||si===7){box(520,845,880,48,14,"#b9764a",8);for(const x of [580,1300])box(x,890,42,100,8,"#7c503c")}
  drawActors(si,cast,t);
  const hearts=(si===6&&t>M.hug2)||(si===5&&t>M.hug)||(si===7&&t>KISS+1.5&&t<KISS+KD+3);
